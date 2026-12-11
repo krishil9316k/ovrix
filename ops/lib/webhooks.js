@@ -80,12 +80,26 @@ export function normalizeRazorpay(event, eventIdHeader) {
       reference: p.id,
     };
   }
-  if (event?.event === 'refund.processed') {
+  if (event?.event && event.event.startsWith('payment.dispute.')) {
+    // chargeback / dispute: someone is trying to take money back. Always alert.
+    const d = event.payload?.dispute?.entity;
+    if (!d) return null;
+    return {
+      provider: 'razorpay',
+      event_id: eventIdHeader || `rzp_${d.id}_${event.event}`,
+      kind: 'dispute',
+      amount: (d.amount ?? 0) / 100,
+      currency: String(d.currency || '').toUpperCase(),
+      email: null,
+      reference: `${d.payment_id || d.id} (${event.event.replace('payment.dispute.', '')})`,
+    };
+  }
+  if (event?.event === 'refund.created' || event?.event === 'refund.processed') {
     const r = event.payload?.refund?.entity;
     if (!r) return null;
     return {
       provider: 'razorpay',
-      event_id: eventIdHeader || `rzp_${r.id}`,
+      event_id: eventIdHeader || `rzp_${r.id}_${event.event}`,
       kind: 'refund',
       amount: (r.amount ?? 0) / 100,
       currency: String(r.currency || '').toUpperCase(),
