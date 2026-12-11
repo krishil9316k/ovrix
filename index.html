@@ -19,6 +19,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&family=Baloo+Bhai+2:wght@800&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("ovrix-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="/assets/ovrix.css"><script src="/assets/ovrix-fx.js" defer></script>
+<style>
+.brief .acts{display:flex;flex-wrap:wrap;gap:10px}
+.est{border:1px solid var(--bline);border-radius:16px;padding:18px 18px 16px;background:var(--board);color:var(--bink);display:grid;gap:10px;animation:estIn .35s ease}
+@keyframes estIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.est .k{font:500 12px var(--fm,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--bmute)}
+.est .amt{font-size:clamp(26px,3.2vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.est .amt small{display:block;margin-top:6px;font-size:14px;font-weight:550;color:var(--bmute);letter-spacing:0}
+.est .row{display:flex;flex-wrap:wrap;gap:8px}
+.est .row span{border:1px solid var(--bline);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600}
+.est ul{margin:0;padding-left:18px;color:var(--bink);font-size:14.5px}
+.est .q{color:var(--bmute);font-size:14px}
+.est .fine2{font-size:13px;color:var(--bmute);border-top:1px solid var(--bline);padding-top:10px}
+.est.load .amt{opacity:.45}
+</style>
 </head>
 <body>
 <header class="nav">
@@ -210,7 +224,8 @@
         <label>When<select id="fwhen"><option>As soon as possible</option><option>This month</option><option>Next 1–3 months</option><option>Just exploring</option></select></label>
         <label>Found us through<select id="fsrc"><option>Instagram</option><option>A friend</option><option>Google</option><option>Kaapo</option><option>Other</option></select></label>
         <label class="full">Brief<textarea id="fmsg" placeholder="What should we build, and for whom?"></textarea></label>
-        <div class="full acts"><button class="btn pri" type="submit">Send brief</button></div>
+        <div class="full acts"><button class="btn" type="button" id="estbtn">✦ Get an instant estimate</button><button class="btn pri" type="submit">Send brief</button></div>
+        <div class="full est" id="est" hidden aria-live="polite"></div>
         <input type="text" id="fweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <p class="note full" id="fnote">We reply within one working day. Your details are only used to answer your brief.</p>
         <div class="sent" id="sent" hidden></div>
@@ -272,13 +287,35 @@
   menu.onclick=()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)};
   links.querySelectorAll('a').forEach(a=>a.onclick=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded',false)});
 
+  // Instant estimate: the AI only sizes the brief; the price comes from the rate card on the server.
+  let EST=null;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+  $('#estbtn').addEventListener('click',async()=>{
+    const box=$('#est'),btn=$('#estbtn'),svc=$('#fsvc').value,brief=$('#fmsg').value.trim();
+    box.hidden=false;
+    if(!/./.test(svc)||/^(Not sure yet|Kaapo)/.test(svc)){box.innerHTML='<p class="q">Pick the service you need in “What you need” first, then tap estimate.</p>';return}
+    if(brief.length<15){box.innerHTML='<p class="q">Write one or two sentences in “Brief” about what you want built, then tap estimate.</p>';$('#fmsg').focus();return}
+    btn.disabled=true;btn.textContent='Sizing your brief…';box.classList.add('load');
+    box.innerHTML='<div class="k">Instant estimate</div><div class="amt">₹ · · ·</div>';
+    try{const r=await fetch('/api/estimate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:svc,brief,timeline:$('#fwhen').value})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||'Try again in a minute.');EST=j;
+      box.innerHTML=`<div class="k">Instant estimate · ${esc(j.service)}</div>
+        <div class="amt">${inr(j.low)} – ${inr(j.high)}<small>${esc(j.unit)} · about $${j.usdLow}–$${j.usdHigh}</small></div>
+        <div class="row"><span>${esc(j.tierName)} project</span><span>~${j.days} working day${j.days>1?'s':''}</span></div>
+        ${j.included.length?`<ul>${j.included.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+        ${j.questions.length?`<p class="q"><b>Before a fixed quote we’ll ask:</b> ${j.questions.map(esc).join(' · ')}</p>`:''}
+        <p class="fine2">${esc(j.note)} Hit “Send brief” and the estimate goes with it.</p>`}
+    catch(err){box.innerHTML=`<p class="q">${esc(err.message)}</p>`}
+    finally{btn.disabled=false;btn.textContent='✦ Get an instant estimate';box.classList.remove('load')}});
+  $('#fsvc').addEventListener('change',()=>{EST=null;$('#est').hidden=true});
+
   $('#brief').addEventListener('submit',async e=>{e.preventDefault();
     const name=$('#fname').value.trim(),mail=$('#femail').value.trim();let ok=true;
     $('#ename').textContent=name?'':'Please add your name';if(!name)ok=false;
     const good=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);$('#eemail').textContent=good?'':'Please add a valid email';if(!good)ok=false;
     if(!ok)return;
     if($('#fweb').value)return; // bot filled the hidden field
-    const lead={name,email:mail,service:$('#fsvc').value,budget:$('#fbud').value,timeline:$('#fwhen').value,source:$('#fsrc').value,message:$('#fmsg').value.trim(),page:location.pathname};
+    const lead={name,email:mail,service:$('#fsvc').value,budget:$('#fbud').value,timeline:$('#fwhen').value,source:$('#fsrc').value,message:($('#fmsg').value.trim()+(EST?`\n\n[Instant estimate shown: ${EST.tierName}, ₹${EST.low}–₹${EST.high} ${EST.unit}, ~${EST.days} days]`:'')).slice(0,3990),page:location.pathname};
     const btn=e.target.querySelector('button[type=submit]'),sent=$('#sent');
     const mailto=()=>{const body=`Name: ${name}\nEmail: ${mail}\nNeed: ${lead.service}\nBudget: ${lead.budget}\nWhen: ${lead.timeline}\nFound us through: ${lead.source}\n\n${lead.message}`;
       location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Ovrix brief: '+lead.service)}&body=${encodeURIComponent(body)}`;
