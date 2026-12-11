@@ -1,4 +1,5 @@
 import { gemini, fail } from './_gemini.js';
+import { guard, LIMITS } from './_guard.js';
 
 const SCRIPT = {
   gu: 'The speaker uses Gujarati: write it in Gujarati script.',
@@ -11,6 +12,7 @@ const SCRIPT = {
 // -> { segments: [{ start, end, text }] } with seconds from the start of this clip
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
+  if (!(await guard(req, res, LIMITS.transcribe))) return;
   try {
     const { audio, lang = '' } = req.body || {};
     if (typeof audio !== 'string' || audio.length > 4_000_000) return res.status(400).json({ error: 'bad audio' });
