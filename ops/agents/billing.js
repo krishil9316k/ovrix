@@ -15,17 +15,25 @@ export function createBilling({ db, discord }) {
 
     await db.log({
       agent: 'billing',
-      event: evt.kind === 'refund' ? 'refund_received' : 'payment_received',
+      event: evt.kind === 'refund' ? 'refund_received' : evt.kind === 'dispute' ? 'dispute_received' : 'payment_received',
       detail: { provider: evt.provider, amount: evt.amount, currency: evt.currency, reference: evt.reference },
     });
 
     // The event is safely stored at this point. A Discord hiccup must not make the provider retry
     // (a retry would just be seen as a duplicate and the prompt would never be posted), so we log it instead.
     try {
+      if (evt.kind === 'dispute') {
+        await discord.postTo(
+          'payments',
+          `🚨 **Dispute / chargeback** on ${evt.provider}: ${money(evt)} (ref \`${evt.reference}\`). Open the Razorpay Dashboard → Disputes today and reply with proof of work before the deadline. Never pay anyone outside Razorpay to "settle" it.`
+        );
+        await db.claimPayment(payment.id, 'confirmed');
+        return { stored: true, dispute: true };
+      }
       if (evt.kind === 'refund') {
         await discord.postTo(
           'payments',
-          `↩️ **Refund** on ${evt.provider}: ${money(evt)} (ref \`${evt.reference}\`). Check the order and update its status by hand if needed.`
+          `↩️ **Refund** on ${evt.provider}: ${money(evt)} (ref \`${evt.reference}\`). If YOU didn't start this refund, change your Razorpay password and turn on 2FA right now. Otherwise check the order and update its status by hand if needed.`
         );
         await db.claimPayment(payment.id, 'confirmed');
         return { stored: true, refund: true };
