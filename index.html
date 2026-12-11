@@ -132,6 +132,7 @@
         </article>
       </div>
       <p class="fine">Plans are billed monthly; cancel anytime. Your domain and accounts stay in your name. Indian clients can pay in rupees.</p>
+      <p class="fine">🔒 Payments open on Razorpay’s own secure page. We never ask for your OTP, PIN, card number or a screen-share, and we only send payment links from <strong>hello@ovrix.in</strong>.</p>
     </div>
   </section>
 
@@ -238,7 +239,7 @@
   // Founder link. Change to https://krishil.dev when the new portfolio is live.
   const PORTFOLIO_URL='https://krishil9316k.github.io/krishil9316k.io/';
   document.querySelectorAll('[data-portfolio]').forEach(a=>{a.href=PORTFOLIO_URL;a.target='_blank';a.rel='noopener'});
-  // Paste Stripe or Razorpay payment links here when they are ready; empty = button scrolls to the form.
+  // Paste Razorpay-hosted links here (rzp.io / pages.razorpay.com / razorpay.me only); empty = button scrolls to the form.
   const PAYMENT_LINKS={starter:'',growth:''};
   const SERVICES=[
     ['Video Editing','Reels, YouTube long-form and cinematic grading, cut to platform spec and ready to post.','From $80 / video','<path d="M4 6h13v12H4z"/><path d="M17 10l4-2v8l-4-2"/>'],
@@ -262,7 +263,9 @@
   $('#faqs').innerHTML=FAQS.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
   $('#fsvc').innerHTML=['Not sure yet','Kaapo (product)'].concat(SERVICES.map(s=>s[0])).map(s=>`<option>${s}</option>`).join('');
 
-  document.querySelectorAll('[data-pay]').forEach(b=>{const u=PAYMENT_LINKS[b.dataset.pay];if(u){b.href=u;b.target='_blank';b.rel='noopener'}});
+  // Safety: a pay button can only ever open an official Razorpay-hosted page (never a look-alike site).
+  const RZP_OK=u=>{try{const h=new URL(u);return h.protocol==='https:'&&['rzp.io','pages.razorpay.com','razorpay.me'].includes(h.hostname)}catch(e){return false}};
+  document.querySelectorAll('[data-pay]').forEach(b=>{const u=PAYMENT_LINKS[b.dataset.pay];if(u&&RZP_OK(u)){b.href=u;b.target='_blank';b.rel='noopener noreferrer'}});
   document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{if(b.target==='_blank')return;$('#fsvc').value=b.dataset.pick;if(b.dataset.pay)$('#fbud').value='Monthly plan'}));
 
   const menu=$('#menu'),links=$('#links');
