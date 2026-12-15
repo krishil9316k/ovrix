@@ -2,7 +2,7 @@ import { gemini, fail } from './_gemini.js';
 import { guard } from './_guard.js';
 
 // POST /api/estimate { service, brief, timeline?, budget? }
-//  -> { low, high, currency, usdLow, usdHigh, days, tier, tierName, included[], questions[], assumptions[] }
+//  -> { level: Low|Medium|High, levelIndex, days, included[], questions[], assumptions[], note }  (no prices)
 //
 // Safety: the AI never sets a price. It only sorts the brief into a size (1-4), estimates the scope and
 // lists questions. The price is computed HERE from Krishil's rate card, clamped to fixed min/max, so a
@@ -23,11 +23,14 @@ export const RATES = {
   'Hosting & Maintenance': { inr: [1999, 3999, 5999, 9999],      days: [1, 1, 2, 3],   unit: 'per month' },
 };
 export const TIERS = ['Small', 'Standard', 'Large', 'Complex'];
+export const LEVELS = ['Low', 'Medium', 'High'];
 const USD_INR = Number(process.env.USD_INR || 85);
 
 const round = (n) => (n >= 10000 ? Math.round(n / 500) * 500 : Math.round(n / 100) * 100) - (n >= 2000 ? 1 : 0);
 const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
-const list = (a, n, len) => (Array.isArray(a) ? a : []).map(x => clip(x, len)).filter(Boolean).slice(0, n);
+// AI text never shows money: any item mentioning a price, currency or discount is dropped.
+const MONEY = /[₹$€£]|\b(rs\.?|inr|usd|rupees?|dollars?|price|cost|discount|free of charge)\b/i;
+const list = (a, n, len) => (Array.isArray(a) ? a : []).map(x => clip(x, len)).filter(x => x && !MONEY.test(x)).slice(0, n);
 
 /** Pure pricing: the only place a number is produced. */
 export function priceFor(service, tier, rush = false) {
@@ -64,13 +67,17 @@ export async function estimate({ service, brief, timeline }, ai = gemini) {
     j = JSON.parse(String(out).replace(/```(json)?/g, ''));
   } catch { j = { tier: 2 }; }
   const p = priceFor(service, j.tier, /soon/i.test(String(timeline || '')));
+  // No rupee amounts ever leave the server: every client is quoted for their own work.
+  // The visitor only sees the work level (Low / Medium / High) and a rough timeline.
+  const levelIndex = p.tier <= 1 ? 0 : p.tier === 2 ? 1 : 2;
   return {
-    ...p,
+    level: LEVELS[levelIndex], levelIndex, levels: LEVELS,
+    days: p.days, unit: p.unit,
     service,
     included: list(j.included, 5, 90),
     questions: list(j.questions, 3, 120),
     assumptions: list(j.assumptions, 3, 120),
-    note: 'Estimate only. You get a fixed quote from Krishil after review, before you pay anything.',
+    note: 'Your quotation is based on your work. Every project is priced for its own needs, and you see the final quote before you pay anything.',
   };
 }
 
