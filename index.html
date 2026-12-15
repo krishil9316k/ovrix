@@ -24,14 +24,21 @@
 .est{border:1px solid var(--bline);border-radius:16px;padding:18px 18px 16px;background:var(--board);color:var(--bink);display:grid;gap:10px;animation:estIn .35s ease}
 @keyframes estIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .est .k{font:500 12px var(--fm,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--bmute)}
-.est .amt{font-size:clamp(26px,3.2vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.est .amt small{display:block;margin-top:6px;font-size:14px;font-weight:550;color:var(--bmute);letter-spacing:0}
+.est .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.est .ladder div{position:relative;border:1px solid var(--bline);border-radius:12px;padding:12px 10px 10px;text-align:center;font-weight:700;font-size:15px;color:var(--bmute);transition:all .4s ease}
+.est .ladder div i{display:block;height:6px;border-radius:9px;margin:0 auto 8px;background:var(--bline)}
+.est .ladder div:nth-child(1) i{width:34%}.est .ladder div:nth-child(2) i{width:62%}.est .ladder div:nth-child(3) i{width:90%}
+.est .ladder div.on{color:var(--bink);border-color:var(--bink);box-shadow:0 0 0 3px color-mix(in srgb,var(--bink) 14%,transparent);transform:translateY(-2px)}
+.est .ladder div.on i{background:var(--bink)}
+.est .ladder div.on::after{content:"Your work";position:absolute;top:-10px;left:50%;transform:translateX(-50%);font:600 10.5px var(--fm,monospace);letter-spacing:.08em;text-transform:uppercase;background:var(--bink);color:var(--board);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.est .hl{font-size:clamp(19px,2.2vw,23px);font-weight:750;letter-spacing:-.015em;line-height:1.25}
+.est .hl mark{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--bink) 38%,transparent) 58%);color:inherit;padding:0 2px}
 .est .row{display:flex;flex-wrap:wrap;gap:8px}
 .est .row span{border:1px solid var(--bline);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600}
 .est ul{margin:0;padding-left:18px;color:var(--bink);font-size:14.5px}
 .est .q{color:var(--bmute);font-size:14px}
 .est .fine2{font-size:13px;color:var(--bmute);border-top:1px solid var(--bline);padding-top:10px}
-.est.load .amt{opacity:.45}
+.est.load .ladder{opacity:.45}
 </style>
 </head>
 <body>
@@ -112,7 +119,7 @@
     <div class="wrap">
       <div class="head reveal">
         <div><p class="kicker">Studio services</p><h2>What Ovrix builds for you.</h2></div>
-        <p class="lede">Video, websites and bots from one place, so everything speaks the same brand language. Project prices start at:</p>
+        <p class="lede">Video, websites and bots from one place, so everything speaks the same brand language. Every project is quoted on its own work, not a fixed rate. Typical delivery:</p>
       </div>
       <div class="svc" id="svc"></div>
     </div>
@@ -224,7 +231,7 @@
         <label>When<select id="fwhen"><option>As soon as possible</option><option>This month</option><option>Next 1–3 months</option><option>Just exploring</option></select></label>
         <label>Found us through<select id="fsrc"><option>Instagram</option><option>A friend</option><option>Google</option><option>Kaapo</option><option>Other</option></select></label>
         <label class="full">Brief<textarea id="fmsg" placeholder="What should we build, and for whom?"></textarea></label>
-        <div class="full acts"><button class="btn" type="button" id="estbtn">✦ Get an instant estimate</button><button class="btn pri" type="submit">Send brief</button></div>
+        <div class="full acts"><button class="btn" type="button" id="estbtn">✦ Check my work level</button><button class="btn pri" type="submit">Send brief</button></div>
         <div class="full est" id="est" hidden aria-live="polite"></div>
         <input type="text" id="fweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <p class="note full" id="fnote">We reply within one working day. Your details are only used to answer your brief.</p>
@@ -257,14 +264,14 @@
   // Paste Razorpay-hosted links here (rzp.io / pages.razorpay.com / razorpay.me only); empty = button scrolls to the form.
   const PAYMENT_LINKS={starter:'',growth:''};
   const SERVICES=[
-    ['Video Editing','Reels, YouTube long-form and cinematic grading, cut to platform spec and ready to post.','From $80 / video','<path d="M4 6h13v12H4z"/><path d="M17 10l4-2v8l-4-2"/>'],
-    ['AI Films','Short films built script-to-screen with generative video, voice and an original score.','From $600 / film','<path d="M4 4h16v16H4z"/><path d="M9 8l7 4-7 4z"/>'],
-    ['AI Ad Films','Product spots and brand ads, generated and cut in days so you can test this week.','From $350 / spot','<path d="M3 10l14-6v16L3 14z"/><path d="M17 9a3 3 0 010 6"/>'],
-    ['Website Build','Landing pages, online stores and dashboards that load fast and are yours to own.','From $450 / site','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18 14 14 0 010-18z"/>'],
-    ['Custom Bots','Automations and AI agents built around your exact process: WhatsApp, email, your CRM.','From $200 / bot','<rect x="5" y="7" width="14" height="11" rx="2"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M12 3v4"/>'],
-    ['Discord Bots','Moderation, levels, tickets and mini-games, coded to your server’s rules.','From $120 / bot','<rect x="4" y="9" width="16" height="10" rx="4"/><circle cx="9" cy="14" r="1.4"/><circle cx="15" cy="14" r="1.4"/><path d="M8 5l1.5 3M16 5l-1.5 3"/>'],
-    ['Discord Servers','Channels, roles, onboarding and moderation, designed for communities that grow.','From $250 / server','<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M3 19c0-3 2-5 4-5s4 2 4 5M13 19c0-3 2-5 4-5s4 2 4 5"/>'],
-    ['Hosting & Maintenance','Hosting, SSL, backups, patches and uptime checks for anything we build you.','From $25 / month','<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>']];
+    ['Video Editing','Reels, YouTube long-form and cinematic grading, cut to platform spec and ready to post.','Ready in 2–7 days','<path d="M4 6h13v12H4z"/><path d="M17 10l4-2v8l-4-2"/>'],
+    ['AI Films','Short films built script-to-screen with generative video, voice and an original score.','Ready in 1–3 weeks','<path d="M4 4h16v16H4z"/><path d="M9 8l7 4-7 4z"/>'],
+    ['AI Ad Films','Product spots and brand ads, generated and cut in days so you can test this week.','Ready in 4–12 days','<path d="M3 10l14-6v16L3 14z"/><path d="M17 9a3 3 0 010 6"/>'],
+    ['Website Build','Landing pages, online stores and dashboards that load fast and are yours to own.','Live in 5–20 days','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18 14 14 0 010-18z"/>'],
+    ['Custom Bots','Automations and AI agents built around your exact process: WhatsApp, email, your CRM.','Running in 4–15 days','<rect x="5" y="7" width="14" height="11" rx="2"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M12 3v4"/>'],
+    ['Discord Bots','Moderation, levels, tickets and mini-games, coded to your server’s rules.','Running in 3–10 days','<rect x="4" y="9" width="16" height="10" rx="4"/><circle cx="9" cy="14" r="1.4"/><circle cx="15" cy="14" r="1.4"/><path d="M8 5l1.5 3M16 5l-1.5 3"/>'],
+    ['Discord Servers','Channels, roles, onboarding and moderation, designed for communities that grow.','Ready in 2–7 days','<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="8" r="2.5"/><path d="M3 19c0-3 2-5 4-5s4 2 4 5M13 19c0-3 2-5 4-5s4 2 4 5"/>'],
+    ['Hosting & Maintenance','Hosting, SSL, backups, patches and uptime checks for anything we build you.','Monthly care plan','<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>']];
   const FAQS=[
     ['Who is behind Ovrix?','Ovrix was founded by Krishil, an AI engineer from India. Today he leads every project himself, with AI agents doing the heavy lifting, and more builders join as the work grows. You always know who is working on your project.'],
     ['How fast is turnaround?','Discord bots and short edits usually ship in 3–5 working days. AI films, ad campaigns and full websites take 1–3 weeks; you get an exact date in the quote before paying.'],
@@ -289,24 +296,24 @@
 
   // Instant estimate: the AI only sizes the brief; the price comes from the rate card on the server.
   let EST=null;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
-  $('#estbtn').addEventListener('click',async()=>{
+    $('#estbtn').addEventListener('click',async()=>{
     const box=$('#est'),btn=$('#estbtn'),svc=$('#fsvc').value,brief=$('#fmsg').value.trim();
     box.hidden=false;
     if(!/./.test(svc)||/^(Not sure yet|Kaapo)/.test(svc)){box.innerHTML='<p class="q">Pick the service you need in “What you need” first, then tap estimate.</p>';return}
     if(brief.length<15){box.innerHTML='<p class="q">Write one or two sentences in “Brief” about what you want built, then tap estimate.</p>';$('#fmsg').focus();return}
-    btn.disabled=true;btn.textContent='Sizing your brief…';box.classList.add('load');
-    box.innerHTML='<div class="k">Instant estimate</div><div class="amt">₹ · · ·</div>';
+    btn.disabled=true;btn.textContent='Reading your brief…';box.classList.add('load');
+    box.innerHTML='<div class="k">Reading your brief…</div><div class="ladder"><div><i></i>Low</div><div><i></i>Medium</div><div><i></i>High</div></div>';
     try{const r=await fetch('/api/estimate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service:svc,brief,timeline:$('#fwhen').value})});
       const j=await r.json();if(!r.ok)throw new Error(j.error||'Try again in a minute.');EST=j;
-      box.innerHTML=`<div class="k">Instant estimate · ${esc(j.service)}</div>
-        <div class="amt">${inr(j.low)} – ${inr(j.high)}<small>${esc(j.unit)} · about $${j.usdLow}–$${j.usdHigh}</small></div>
-        <div class="row"><span>${esc(j.tierName)} project</span><span>~${j.days} working day${j.days>1?'s':''}</span></div>
+      box.innerHTML=`<div class="k">Work level · ${esc(j.service)}</div>
+        <div class="ladder" role="img" aria-label="Work level: ${esc(j.level)}">${j.levels.map((l,i)=>`<div class="${i===j.levelIndex?'on':''}"><i></i>${esc(l)}</div>`).join('')}</div>
+        <p class="hl">According to <mark>your work</mark>, your quotation will be.</p>
+        <div class="row"><span>~${j.days} working day${j.days>1?'s':''}</span><span>Priced for your needs, not a fixed rate</span></div>
         ${j.included.length?`<ul>${j.included.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-        ${j.questions.length?`<p class="q"><b>Before a fixed quote we’ll ask:</b> ${j.questions.map(esc).join(' · ')}</p>`:''}
-        <p class="fine2">${esc(j.note)} Hit “Send brief” and the estimate goes with it.</p>`}
+        ${j.questions.length?`<p class="q"><b>Before your quote we’ll ask:</b> ${j.questions.map(esc).join(' · ')}</p>`:''}
+        <p class="fine2">${esc(j.note)} Hit “Send brief” and we’ll reply with your quote.</p>`}
     catch(err){box.innerHTML=`<p class="q">${esc(err.message)}</p>`}
-    finally{btn.disabled=false;btn.textContent='✦ Get an instant estimate';box.classList.remove('load')}});
+    finally{btn.disabled=false;btn.textContent='✦ Check my work level';box.classList.remove('load')}});
   $('#fsvc').addEventListener('change',()=>{EST=null;$('#est').hidden=true});
 
   $('#brief').addEventListener('submit',async e=>{e.preventDefault();
@@ -315,7 +322,7 @@
     const good=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);$('#eemail').textContent=good?'':'Please add a valid email';if(!good)ok=false;
     if(!ok)return;
     if($('#fweb').value)return; // bot filled the hidden field
-    const lead={name,email:mail,service:$('#fsvc').value,budget:$('#fbud').value,timeline:$('#fwhen').value,source:$('#fsrc').value,message:($('#fmsg').value.trim()+(EST?`\n\n[Instant estimate shown: ${EST.tierName}, ₹${EST.low}–₹${EST.high} ${EST.unit}, ~${EST.days} days]`:'')).slice(0,3990),page:location.pathname};
+    const lead={name,email:mail,service:$('#fsvc').value,budget:$('#fbud').value,timeline:$('#fwhen').value,source:$('#fsrc').value,message:($('#fmsg').value.trim()+(EST?`\n\n[Work level shown: ${EST.level}, ~${EST.days} days]`:'')).slice(0,3990),page:location.pathname};
     const btn=e.target.querySelector('button[type=submit]'),sent=$('#sent');
     const mailto=()=>{const body=`Name: ${name}\nEmail: ${mail}\nNeed: ${lead.service}\nBudget: ${lead.budget}\nWhen: ${lead.timeline}\nFound us through: ${lead.source}\n\n${lead.message}`;
       location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Ovrix brief: '+lead.service)}&body=${encodeURIComponent(body)}`;
