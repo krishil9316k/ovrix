@@ -22,13 +22,14 @@
 /* Kaapo landing — same tokens as the editor (kaapo/app), so the page and the product feel like one thing. */
 :root{color-scheme:dark;
   --bg:#0a0b0e;--stage:#07080a;--pan:#101217;--raised:#171a21;--line:#22252e;--line2:#313642;
-  --ink:#eceef3;--mut:#8a90a0;--dim:#5d6372;
+  --ink:#eceef3;--mut:#8a90a0;--dim:#80869a;
   --k:#8b9cff;--k-d:#232a5c;--k-ink:#0a0b0e;
   --t-speech:#8b9cff;--t-photo:#6fc3b8;--t-cap:#f1f2f6;--t-text:#b7a4ff;
   --f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace;--r:10px;
   --w:1180px}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg);scroll-behavior:smooth}
+p,li{text-wrap:pretty}h1,h2,h3{text-wrap:balance}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.025em;line-height:1.08}
@@ -92,7 +93,7 @@ p{margin:0}
 .kcap.on{opacity:1}
 .kcap span{display:inline-block;transition:color .15s,transform .15s}
 .kcap span.on{color:#ffd400;transform:scale(1.08)}
-.mark{position:absolute;right:9px;bottom:7px;font-size:10px;font-weight:600;color:rgba(255,255,255,.6)}
+.mark{position:absolute;right:9px;bottom:7px;font-size:11px;font-weight:600;color:rgba(255,255,255,.6)}
 
 .chat{display:flex;flex-direction:column;background:var(--pan)}
 .chat .h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
@@ -114,9 +115,9 @@ p{margin:0}
 .inp span{color:var(--ink)}
 
 .tl{padding:12px 14px 16px;background:var(--bg);position:relative}
-.ruler{display:flex;justify-content:space-between;font:400 10.5px var(--mono);color:var(--dim);padding:0 0 8px 78px}
+.ruler{display:flex;justify-content:space-between;font:400 11.5px var(--mono);color:var(--dim);padding:0 0 8px 78px}
 .trk{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center;height:30px;margin-top:5px}
-.trk>b{font:500 10.5px var(--mono);color:var(--mut);letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+.trk>b{font:500 11px var(--mono);color:var(--mut);letter-spacing:.04em;text-transform:uppercase;font-weight:500}
 .lane{display:flex;gap:3px;height:24px;overflow:hidden}
 .c{flex:0 0 var(--w);height:100%;border-radius:5px;transition:flex-basis .7s cubic-bezier(.6,0,.2,1),opacity .5s,margin .7s}
 .c.sp{background:color-mix(in srgb,var(--t-speech) 26%,transparent);border:1px solid color-mix(in srgb,var(--t-speech) 55%,transparent)}
@@ -128,7 +129,7 @@ p{margin:0}
 .c.cut{flex-basis:0;opacity:0;margin-right:-3px;border-width:0}
 .head{position:absolute;top:30px;bottom:12px;left:calc(14px + 78px);width:2px;background:var(--k);border-radius:2px;pointer-events:none}
 .head::before{content:"";position:absolute;top:-6px;left:-5px;width:12px;height:8px;border-radius:2px;background:var(--k)}
-.saved{position:absolute;right:14px;bottom:20px;font:500 11px var(--mono);color:#5bd68a;opacity:0;transition:opacity .4s}
+.saved{position:absolute;right:14px;bottom:20px;font:500 12px var(--mono);color:#5bd68a;opacity:0;transition:opacity .4s}
 .saved.on{opacity:1}
 
 /* sections */
@@ -207,7 +208,7 @@ footer a:hover{color:var(--ink)}
   .abody{grid-template-columns:minmax(0,1fr)}.prev{border-right:0;border-bottom:1px solid var(--line);min-height:0}
   .msgs{min-height:200px}
 }
-@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}.ruler{padding-left:60px}.trk{grid-template-columns:52px minmax(0,1fr)}.head{left:calc(14px + 60px)}.trk>b{font-size:9.5px}.priv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}.ruler{padding-left:72px}.trk{grid-template-columns:64px minmax(0,1fr)}.head{left:calc(14px + 72px)}.trk>b{font-size:11px;letter-spacing:0}.priv{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
