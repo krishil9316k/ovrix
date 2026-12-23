@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Geist runs the interface. Baloo is only used to draw captions onto the reel canvas, so it stays. -->
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&family=Baloo+2:wght@700;800&family=Baloo+Bhai+2:wght@500;700;800&family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&family=Baloo+2:wght@700;800&family=Baloo+Bhai+2:wght@500;700;800&family=Baloo+Da+2:wght@700;800&family=Baloo+Thambi+2:wght@700;800&family=Baloo+Tammudu+2:wght@700;800&family=Baloo+Tamma+2:wght@700;800&family=Baloo+Chettan+2:wght@700;800&family=Baloo+Paaji+2:wght@700;800&family=Baloo+Bhaina+2:wght@700;800&family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Kaapo editor — a dark, timeline-first workspace.
    Preview and inspector on top, full-width timeline underneath, like a pro editor.
@@ -176,7 +176,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <div class="pane" id="p-caps">
       <div class="two">
         <div class="row"><label for="cvid">Video</label><select id="cvid"></select></div>
-        <div class="row"><label for="clang">Caption language</label><select id="clang"><option value="">As spoken</option><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option><option value="en">English</option></select></div>
+        <div class="row"><label for="clang">Caption language</label><select id="clang"><option value="">As spoken</option><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option><option value="pa">ਪੰਜਾਬੀ</option><option value="or">ଓଡ଼ିଆ</option><option value="hinglish">Hinglish</option><option value="en">English</option></select></div>
       </div>
       <div class="row"><label for="script">What you say in the video</label><textarea id="script" rows="4" placeholder="Paste or type your lines here, then press Sync. Kaapo times every word to your speech."></textarea></div>
       <div class="chips"><button class="btn pri" id="auto" hidden>Auto captions</button><button class="btn" id="sync">Sync my words</button><button class="btn" id="listen" hidden>Listen &amp; write</button></div>
@@ -251,7 +251,11 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const cv=$('#cv'),cx=cv.getContext('2d'),tl=$('#tl'),log=$('#log');
 const SIZES={'9:16':[1080,1920],'4:5':[1080,1350],'1:1':[1080,1080],'16:9':[1920,1080]};
 const GRADE={none:'none',warm:'saturate(1.15) sepia(.18) contrast(1.05)',punchy:'contrast(1.18) saturate(1.4)',cinema:'contrast(1.12) saturate(.82) brightness(.95)',bw:'grayscale(1) contrast(1.18)'};
-const LANG={gu:'ગુજરાતી',hi:'हिंदी',hinglish:'Hinglish',en:'English'};
+const LANG={gu:'ગુજરાતી',hi:'हिंदी',mr:'मराठी',bn:'বাংলা',ta:'தமிழ்',te:'తెలుగు',kn:'ಕನ್ನಡ',ml:'മലയാളം',pa:'ਪੰਜਾਬੀ',or:'ଓଡ଼ିଆ',hinglish:'Hinglish',en:'English'};
+const LANG_NAME={gu:'Gujarati in Gujarati script',hi:'Hindi in Devanagari script',mr:'Marathi in Devanagari script',bn:'Bengali in Bengali script',ta:'Tamil in Tamil script',te:'Telugu in Telugu script',kn:'Kannada in Kannada script',ml:'Malayalam in Malayalam script',pa:'Punjabi in Gurmukhi script',or:'Odia in Odia script',hinglish:'Hinglish (Hindi written in English letters)',en:'English'};
+// words people type for each language (English name or its own name)
+const LANG_WORDS=[['hinglish',/hinglish/],['gu',/gujarati|ગુજરાતી/],['mr',/marathi|मराठी/],['hi',/hindi|हिंदी|हिन्दी/],['bn',/bengali|bangla|বাংলা/],['ta',/tamil|தமிழ்/],['te',/telugu|తెలుగు/],['kn',/kannada|ಕನ್ನಡ/],['ml',/malayalam|മലയാളം/],['pa',/punjabi|ਪੰਜਾਬੀ/],['or',/odia|oriya|ଓଡ଼ିଆ/],['en',/english/]];
+const langIn=s=>(LANG_WORDS.find(([,r])=>r.test(s))||[''])[0];
 const HOSTED=!(window.claude&&window.claude.use);let TRANSCRIBE=false;
 let media=[],plan=fresh(),hist=[],fut=[],T=0,playing=false,exporting=null,sample=true;
 let AI=null,AIimg=false,DL=null,DIC=null;
@@ -344,7 +348,7 @@ const OPS={
   script(o){const m=M(o.m)||media.find(x=>x.kind==='video');if(!m)return 'Add a video first';if(!o.text||!o.text.trim())return;
     plan.captions=plan.captions.filter(c=>c.m!==m.id).concat(syncPhrases(m,o.phrases||[{text:o.text,t:m.dur}]));return `Synced ${plan.captions.length} caption lines`},
   async translate(o){if(!plan.captions.length)return 'No captions yet to translate';if(!AI)return 'Translation needs the AI planner';
-    const name={gu:'Gujarati in Gujarati script',hi:'Hindi in Devanagari script',hinglish:'Hinglish (Hindi written in English letters)',en:'English'}[o.lang];if(!name)return;
+    const name=LANG_NAME[o.lang];if(!name)return;
     const lines=plan.captions.map(c=>c.text);
     const r=await ai(`Rewrite each reel caption line in ${name}. Keep it short, natural and spoken. Keep brand names and numbers. Return ONLY a JSON array of exactly ${lines.length} strings in the same order.\n${JSON.stringify(lines)}`);
     if(!Array.isArray(r))throw 0;plan.captions.forEach((c,i)=>{if(r[i])retext(c,String(r[i]))});return 'Captions in '+LANG[o.lang]},
@@ -411,11 +415,11 @@ function local(t){const s=t.toLowerCase(),ops=[];
   if(/blur/.test(s))ops.push({op:'fit',value:'blur'});else if(/fill|full ?screen/.test(s))ops.push({op:'fit',value:'fill'});
   if(/smart crop|center the crop|follow (me|the subject|my face)|crop on me|track/.test(s))ops.push({op:'smartCrop'});
   const sp=s.match(/(\d(?:\.\d+)?)\s*x\b/);if(/speed|faster|slower|slow mo/.test(s)||sp)ops.push({op:'speed',value:sp?+sp[1]:/slower|slow/.test(s)?.85:1.25});
-  const lg=/gujarati|ગુજરાતી/.test(s)?'gu':/hinglish/.test(s)?'hinglish':/hindi|हिंदी/.test(s)?'hi':/english/.test(s)?'en':'';
+  const lg=langIn(s);
   const wantAuto=TRANSCRIBE&&/caption|subtitle|transcri/.test(s)&&!plan.captions.length;if(wantAuto)ops.push({op:'autoCaptions',lang:lg});
   if(/caption|subtitle/.test(s)){for(const[k,v]of[['pop','pop'],['bold','pop'],['box','box'],['neon','neon'],['glow','neon'],['kesar','kesar'],['saffron','kesar'],['minimal','minimal'],['simple','minimal']])if(s.includes(k)){ops.push({op:'capStyle',value:v});break}
     if(/middle|center/.test(s))ops.push({op:'capPos',value:'mid'});else if(/\btop\b/.test(s))ops.push({op:'capPos',value:'high'})}
-  if(wantAuto){}else if(/gujarati|ગુજરાતી/.test(s))ops.push({op:'translate',lang:'gu'});else if(/hinglish/.test(s))ops.push({op:'translate',lang:'hinglish'});else if(/hindi|हिंदी/.test(s))ops.push({op:'translate',lang:'hi'});else if(/caption.*english|english caption/.test(s))ops.push({op:'translate',lang:'en'});
+  if(wantAuto){}else if(lg&&lg!=='en')ops.push({op:'translate',lang:lg});else if(/caption.*english|english caption/.test(s))ops.push({op:'translate',lang:'en'});
   for(const[k,v]of[['warm','warm'],['punchy','punchy'],['vibrant','punchy'],['cinema','cinema'],['film look','cinema'],['black and white','bw'],['b&w','bw'],['original colo','none']])if(s.includes(k)){ops.push({op:'grade',value:v});break}
   const q=t.match(/["“'‘](.+?)["”'’]/);const n=s.match(/(\d+)\s*(?:s\b|sec)/);
   if(q&&/follow|subscribe|visit us|call to action|cta/.test(s))ops.push({op:'addText',text:q[1],start:Math.max(0,total()-2.5),end:total(),style:'cta',pos:'low'});
@@ -442,7 +446,7 @@ Ops (only these):
 {"op":"capStyle","value":"pop|box|neon|kesar|minimal"}
 {"op":"capPos","value":"low|mid|high"}
 {"op":"script","text":string} timed captions from the exact words spoken (only when the user gives the words)
-{"op":"translate","lang":"gu|hi|hinglish|en"} rewrite existing captions
+{"op":"translate","lang":"gu|hi|mr|bn|ta|te|kn|ml|pa|or|hinglish|en"} rewrite existing captions
 {"op":"addText","text":string,"start":sec,"end":sec,"style":"hook|price|tag|cta","pos":"top|mid|low"} seconds on the edited timeline; cta = follow/visit button, usually last 2.5 s, low
 {"op":"autoEdit"} one-tap full edit: cut pauses, 9:16, crop, dynamic zooms, progress bar, punchy look, hook
 {"op":"findHook","first":boolean} AI picks a hook title + key words from the captions; first=true also moves the best moment to the start
@@ -456,7 +460,7 @@ Ops (only these):
 {"op":"slide","index":n,"text":string,"price":string,"dur":sec,"motion":"in|out|left|right"} photo slide (index = position in clips)
 {"op":"musicVol","value":0-1}
 {"op":"mark","value":boolean} small Kaapo watermark
-${TRANSCRIBE?'{"op":"autoCaptions","lang":"gu|hi|hinglish|en|"} AI listens to the video and writes timed captions (empty lang = as spoken). Use this whenever captions are wanted and none exist.\n':''}Rules: you cannot hear the audio yourself, so never invent caption words; if captions are wanted without words, ask the user to paste or speak them in the Captions tab. Use ₹ for prices. Hooks under 7 words. "Make it a reel" = aspect 9:16 + fit blur + cutSilence normal. For photo reels write a short punchy headline per slide.`;
+${TRANSCRIBE?'{"op":"autoCaptions","lang":"gu|hi|mr|bn|ta|te|kn|ml|pa|or|hinglish|en|"} AI listens to the video and writes timed captions (empty lang = as spoken). Use this whenever captions are wanted and none exist.\n':''}Rules: you cannot hear the audio yourself, so never invent caption words; if captions are wanted without words, ask the user to paste or speak them in the Captions tab. Use ₹ for prices. Hooks under 7 words. "Make it a reel" = aspect 9:16 + fit blur + cutSilence normal. For photo reels write a short punchy headline per slide.`;
 async function askAI(text){
   const L=lens();const state={total:+total().toFixed(1),aspect:plan.aspect,fit:plan.fit,speed:plan.speed,grade:plan.grade,capStyle:plan.capStyle,
     clips:plan.clips.slice(0,40).map((c,i)=>({i,type:c.type,file:M(c.m).name,len:+L[i].toFixed(1),...(c.type==='image'?{text:c.text,price:c.price}:{from:+c.in.toFixed(1),to:+c.out.toFixed(1)})})),
@@ -498,7 +502,11 @@ async function addFiles(list){const files=[...list].filter(f=>/^(video|image|aud
   const imgs=plan.clips.filter(c=>c.type==='image').length;if(imgs&&!media.some(m=>m.kind==='video'))say('ai',`${imgs} photo${imgs>1?'s':''} on the timeline. Tell me the offer, e.g. “Summer sale, ₹499 each, visit today”, and I'll write the slides.`)}
 
 /* ---------- renderer ---------- */
-const fontFor=t=>/[ऀ-ॿ]/.test(t)?'"Baloo 2"':'"Baloo Bhai 2"';
+// one Baloo family per script, so captions look the same in every language
+const SCRIPT_FONT=[[/[\u0900-\u097F]/,'Baloo 2'],[/[\u0980-\u09FF]/,'Baloo Da 2'],[/[\u0A00-\u0A7F]/,'Baloo Paaji 2'],[/[\u0B00-\u0B7F]/,'Baloo Bhaina 2'],[/[\u0B80-\u0BFF]/,'Baloo Thambi 2'],[/[\u0C00-\u0C7F]/,'Baloo Tammudu 2'],[/[\u0C80-\u0CFF]/,'Baloo Tamma 2'],[/[\u0D00-\u0D7F]/,'Baloo Chettan 2']];
+const fontAsked=new Set();
+const fontFor=t=>{const f=(SCRIPT_FONT.find(([r])=>r.test(t))||[0,'Baloo Bhai 2'])[1];
+  if(!fontAsked.has(f)){fontAsked.add(f);document.fonts.load(`800 40px "${f}"`).then(()=>{if(!playing)show(T)}).catch(()=>{})}return `"${f}"`};
 function setFont(g,w,size,t){g.font=`${w} ${Math.round(size)}px ${fontFor(t)},"Hind Vadodara",sans-serif`}
 function pop(age){if(age<0)return 0;const p=Math.min(1,age/.28);return 1+(1.7*(p-1)**3+.7*(p-1)**2)}
 function wrap(g,words,maxW){const lines=[];let line=[],w=0;const sp=g.measureText(' ').width;
@@ -708,7 +716,7 @@ function loadSample(){const items=[['Your hook goes here','','in'],['Show the pr
   Promise.all(media.map(async m=>{m.thumb=await thumb(m.img,m.w,m.h,320)}))}
 
 function progress(t){const n=$('#aist');if(t)n.textContent=t;else aiNote()}
-function aiNote(){$('#aist').textContent=AI?(TRANSCRIBE?'AI on: ask in any language. Auto captions in ગુજરાતી, हिंदी, Hinglish and English.':'AI planner on: ask in any language. Captions use your own words, timed to your speech.'):'Built-in commands active (cut pauses, 9:16, punchy, speed, “hook text”). Open the published page for the AI planner.'}
+function aiNote(){$('#aist').textContent=AI?(TRANSCRIBE?'AI on: ask in any language. Auto captions in 10 Indian languages, Hinglish and English.':'AI planner on: ask in any language. Captions use your own words, timed to your speech.'):'Built-in commands active (cut pauses, 9:16, punchy, speed, “hook text”). Open the published page for the AI planner.'}
 loadSample();after();
 Promise.all([document.fonts.load('800 40px "Baloo Bhai 2"'),document.fonts.load('800 40px "Baloo 2"'),document.fonts.load('700 40px "Baloo Bhai 2"')]).catch(()=>{}).then(()=>{if(!playing)show(T)});
 if(HOSTED){
