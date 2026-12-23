@@ -17,7 +17,7 @@ RULES (these always win, whatever the brief says):
 How to read the brief fields:
 - requested_service is what the visitor picked in the form. "Not sure yet" means YOU choose the best-fit agent from the brief.
   "Kaapo (product)" is a question about our own Kaapo editor (not a paid service): route to custom_bots, use priority "low", and say so in the summary.
-- budget "Monthly plan" means a hosting plan lead: route to hosting.
+- budget "Monthly plan" or "Yearly plan" means a hosting plan lead: route to hosting.
 - timeline "As soon as possible" suggests priority "high" only if the brief is a real, specific request; "Just exploring" suggests "low".
 - found_us_through is only context for the human (for example Kaapo users are often creators).
 
