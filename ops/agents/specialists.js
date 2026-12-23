@@ -7,7 +7,7 @@ Discord Bots from $120/bot; Discord Servers from $250/server. The real quote for
 Monthly care plans (published on the website, in rupees): Starter ₹1,999/month or ₹19,990/year (1 site or bot, hosting + SSL, daily backups of client data, monthly security updates, email support within 48h);
 Growth ₹4,999/month or ₹49,990/year (up to 3 projects, daily backups, uptime checks every 30 minutes, priority security updates, 2 hours of small edits a month, support within 24h);
 Studio (custom price: up to 10 hosted projects, direct line to the founder, priority on new work, monthly performance and security report).
-Yearly = pay 10 months, get 12. Clients outside India pay the same amount in their currency.
+Quote first, always: every plan and project gets a written quote, and a payment link is sent only after the client approves it. Yearly = pay 10 months, get 12. Clients outside India pay the same amount in their currency.
 Launch bundle (quoted on the brief, no fixed price): website build + 1 month of care + 1-2 launch reels.
 Project work is 50% upfront, 50% on delivery, 2 revision rounds included. Per the Terms, copyright in a deliverable stays with Ovrix until final payment is received.`;
 
