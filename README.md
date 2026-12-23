@@ -20,7 +20,7 @@
 
 You drop in a clip and say what you want, in plain words or by voice. Kaapo then:
 
-- writes **word-timed captions** in Gujarati, Hindi, Hinglish or English
+- writes **word-timed captions** in Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi, Odia, Hinglish or English
 - cuts pauses (light, normal or tight jump-cuts) and reframes to 9:16
 - finds a hook, adds zooms, b-roll, music and a progress bar
 - turns product photos and an offer into a shop ad
