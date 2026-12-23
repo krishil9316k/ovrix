@@ -1,7 +1,7 @@
 /* Ovrix — editorial system (UI UX Pro Max: Editorial Grid / Magazine, black + gold on warm paper) */
 :root{
   --paper:#F4F0E8;--paper-2:#EBE5D9;--card:#FBF9F4;
-  --ink:#141210;--ink-2:#2A2622;--mute:#57514A;--faint:#8A8178;
+  --ink:#141210;--ink-2:#2A2622;--mute:#57514A;--faint:#6B6359;
   --rule:#D3CABB;--rule-2:#BFB4A2;
   --gold:#946010;--gold-hi:#E2B55C;
   --night:#121010;--night-2:#1C1917;--night-rule:#3A3430;--night-mute:#B5AC9F;
@@ -41,6 +41,11 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400}
 .link{display:inline-flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;min-height:24px}
 .link svg{width:14px;height:14px;transition:transform .2s var(--e-out)}
 .link:hover svg{transform:translate(2px,-2px)}
+
+/* text wrapping: no lone last words */
+p,li,blockquote,figcaption{text-wrap:pretty}
+h1,h2,h3,h4{text-wrap:balance}
+.brief ::placeholder{color:#9C9388;opacity:1}
 
 /* header */
 .hdr{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid transparent;transition:border-color .25s ease}
@@ -208,8 +213,8 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400}
 /* services */
 .svc{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .svc li{border-bottom:1px solid var(--rule)}
-.svc a{display:grid;grid-template-columns:64px minmax(0,4fr) minmax(0,5fr) minmax(0,2fr) 28px;gap:clamp(12px,2vw,28px);align-items:baseline;padding:22px 4px;text-decoration:none;transition:background-color .25s ease,padding .25s var(--e-out)}
-.svc a:hover{background:var(--card);padding-left:14px;padding-right:14px}
+.svc a{display:grid;grid-template-columns:64px minmax(0,4fr) minmax(0,5fr) minmax(0,2fr) 28px;gap:clamp(12px,2vw,28px);align-items:baseline;padding:22px 14px;margin:0 -10px;text-decoration:none;transition:background-color .25s ease}
+.svc a:hover{background:var(--card)}
 .svc .n{font:500 13px var(--mono);color:var(--faint)}
 .svc h3{margin:0;font:400 clamp(26px,2.5vw,36px)/1.05 var(--serif);letter-spacing:-.01em}
 .svc p{margin:0;color:var(--mute);font-size:15.5px}
