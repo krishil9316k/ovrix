@@ -183,7 +183,7 @@
           <p class="per"><span class="m">Billed monthly. Cancel anytime.</span><span class="y">Works out to ₹1,666 a month.</span></p>
           <p>One site or bot, kept alive. Right for a single landing page or a Discord bot on one server.</p>
           <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>Hosting and SSL for 1 project</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Daily backups of your data</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Monthly security updates</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Email support within 48 hours</li></ul>
-          <a class="btn" href="#contact" data-pay="starter" data-pick="Hosting &amp; Maintenance">Choose Starter</a>
+          <a class="btn" href="#contact" data-pay="Starter" data-pick="Hosting &amp; Maintenance">Get a Starter quote</a>
         </article>
         <article class="plan hot rv">
           <span class="tag">Most picked</span>
@@ -192,7 +192,7 @@
           <p class="per"><span class="m">Billed monthly. Cancel anytime.</span><span class="y">Works out to ₹4,166 a month.</span></p>
           <p>For a business running a site plus one or two bots, with room to change things monthly.</p>
           <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>Hosting and SSL for up to 3 projects</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Daily backups, uptime checks every 30 min</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Priority security updates</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>2 hours of small edits each month</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Support within 24 hours</li></ul>
-          <a class="btn pri" href="#contact" data-pay="growth" data-pick="Hosting &amp; Maintenance">Choose Growth</a>
+          <a class="btn pri" href="#contact" data-pay="Growth" data-pick="Hosting &amp; Maintenance">Get a Growth quote</a>
         </article>
         <article class="plan rv">
           <h3>Studio</h3><div class="price">Custom</div>
@@ -220,7 +220,7 @@
       </article>
       <div class="notes">
         <p><svg aria-hidden="true"><use href="#i-shield"/></svg><span>Pay monthly or yearly; cancel anytime. Your domain and accounts stay in your name. Clients outside India pay the same amount in their currency.</span></p>
-        <p><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Payments open on Razorpay's own secure page. We never ask for your OTP, PIN, card number or a screen-share, and we only send payment links from <strong>hello@ovrix.in</strong>.</span></p>
+        <p><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Quote first, always. You get a written quote for every plan and project, and pay only after you approve it, on Razorpay's own secure page, from a link sent by <strong>hello@ovrix.in</strong>. We never ask for your OTP, PIN, card number or a screen-share.</span></p>
       </div>
     </div>
   </section>
@@ -314,8 +314,6 @@
   const SUPABASE_ANON_KEY='sb_publishable_nLhyJLvGOmyHnruPUhk_Iw_sSzJqRdB';
   const PORTFOLIO_URL='https://krishil.ovrix.in';
   document.querySelectorAll('[data-portfolio]').forEach(a=>{a.href=PORTFOLIO_URL;a.target='_blank';a.rel='noopener'});
-  // Paste Razorpay-hosted links here (rzp.io / pages.razorpay.com / razorpay.me only); empty = button scrolls to the form.
-  const PAYMENT_LINKS={starter:'',growth:'',starter_y:'',growth_y:''};
   const SERVICES=[
     ['Video Editing','Reels, YouTube long-form and cinematic grading, cut to platform spec and ready to post.','Ready in 2–7 days'],
     ['AI Films','Short films built script-to-screen with generative video, voice and an original score.','Ready in 1–3 weeks'],
@@ -343,12 +341,8 @@
   $('#fsvc').innerHTML=['Not sure yet','Kaapo (product)'].concat(SERVICES.map(s=>s[0])).map(s=>`<option>${esc(s)}</option>`).join('');
   $('#csvc').innerHTML=['<option value="">Auto-detect</option>'].concat(SERVICES.slice(0,7).map(s=>`<option>${esc(s[0])}</option>`)).join('');
 
-  // Safety: a pay button can only ever open an official Razorpay-hosted page (never a look-alike site).
-  const RZP_OK=u=>{try{const h=new URL(u);return h.protocol==='https:'&&['rzp.io','pages.razorpay.com','razorpay.me'].includes(h.hostname)}catch(e){return false}};
-  const setPay=y=>$$('[data-pay]').forEach(b=>{const u=PAYMENT_LINKS[b.dataset.pay+(y?'_y':'')];if(u&&RZP_OK(u)){b.href=u;b.target='_blank';b.rel='noopener noreferrer'}else{b.href='#contact';b.removeAttribute('target');b.removeAttribute('rel')}});
-  setPay(false);
-  $$('[data-bill]').forEach(t=>{if(t.tagName!=='BUTTON')return;t.addEventListener('click',()=>{const y=t.dataset.bill==='y';$$('.billing button').forEach(o=>{const on=o===t;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on)});$('#plans-grid').dataset.bill=y?'y':'m';setPay(y)})});
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||b.target==='_blank')return;$('#fsvc').value=b.dataset.pick;if(b.dataset.pay)$('#fbud').value=$('#plans-grid').dataset.bill==='y'?'Yearly plan':'Monthly plan';if(b.dataset.bundle)$('#fmsg').value||($('#fmsg').value='Launch bundle: website + 1 month of care + 1–2 launch reels. ')});
+  $$('[data-bill]').forEach(t=>{if(t.tagName!=='BUTTON')return;t.addEventListener('click',()=>{const y=t.dataset.bill==='y';$$('.billing button').forEach(o=>{const on=o===t;o.classList.toggle('on',on);o.setAttribute('aria-pressed',on)});$('#plans-grid').dataset.bill=y?'y':'m'})});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||b.target==='_blank')return;$('#fsvc').value=b.dataset.pick;if(b.dataset.pay){const y=$('#plans-grid').dataset.bill==='y';$('#fbud').value=y?'Yearly plan':'Monthly plan';$('#fmsg').value||($('#fmsg').value=b.dataset.pay+' care plan, billed '+(y?'yearly':'monthly')+'. ')}if(b.dataset.bundle)$('#fmsg').value||($('#fmsg').value='Launch bundle: website + 1 month of care + 1–2 launch reels. ')});
 
   // header + menu
   const hdr=$('#hdr'),menu=$('#menu'),links=$('#links');
