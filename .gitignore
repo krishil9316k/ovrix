@@ -3,3 +3,6 @@ content/fonts/
 content/queue/*/reel.mp4
 content/queue/*/cover.jpg
 node_modules/
+.env
+.env.*
+!content/.env.example

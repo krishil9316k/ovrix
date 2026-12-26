@@ -21,6 +21,16 @@
       "source": "/kaapo/story",
       "destination": "/kathaa",
       "permanent": true
+    },
+    {
+      "source": "/AGENTS.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.agents/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "functions": {
