@@ -8,6 +8,8 @@ Every morning at 8:30 IST:
 5. You get a **Review deployments** notification in the GitHub app. Open the run, download the preview, tap **Approve**.
 6. **Publisher** posts it as an Instagram Reel and a YouTube Short.
 
+On **Tue, Thu and Sat** the **Library agent** posts one of your old videos instead: it takes the oldest video you haven't posted from your Supabase `library` folder, watches it, writes the hook and caption in your voice (it refuses anything blurry, private or not yours), and makes a clean 1080x1920 reel with the hook on screen. When the library is empty it makes a new reel instead.
+
 Nothing posts without your tap. To go fully automatic later, set the repo variable `AUTO_PUBLISH` to `true`.
 Want your own topic one day? GitHub > Actions > Daily reel > Run workflow > type the topic.
 
@@ -28,7 +30,12 @@ Variable (not secret): `IG_GRAPH_HOST` = `graph.instagram.com` (Instagram Login)
 
 Each platform is skipped until its keys are set, so you can start with Instagram only.
 
-## 3. Things to know
+## 3. Add your old videos (Library)
+Supabase project "ovrix" > Storage > New bucket `library` (private) > drag your old videos in (MP4/MOV, under 500 MB each). Oldest upload goes first.
+Good first picks from your Downloads: BYE BYE GTA V, CBG PLANT, VECTRA, the Ruby talking reel, ovrix-motion, the shop walk-through clips.
+To post a library video on any day: Actions > Daily reel > Run workflow > mode `library`.
+
+## 4. Things to know
 - Instagram tokens last 60 days. Refresh before they expire (Claude can add a monthly refresh job).
 - Reels are posted silent. Instagram does not let apps add its music library; add a trending audio by hand on days you want it.
 - Drafts and posted reels are saved in `content/queue/<date>/` in the repo, so you always have a record.

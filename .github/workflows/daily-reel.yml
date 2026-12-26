@@ -16,6 +16,11 @@ on:
       date:
         description: 'Date (YYYY-MM-DD), default today in India'
         required: false
+      mode:
+        description: 'auto = old video from the library on Tue/Thu/Sat, new reel other days'
+        type: choice
+        options: [auto, new, library]
+        default: auto
 
 permissions:
   contents: write
@@ -37,12 +42,7 @@ jobs:
       - id: d
         env: { IN_DATE: "${{ inputs.date }}" }
         run: echo "date=${IN_DATE:-$(TZ=Asia/Kolkata date +%F)}" >> "$GITHUB_OUTPUT"
-      - name: Analyst, writer, editor
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TOPIC: ${{ inputs.topic }}
-        run: node content/brain.mjs --date "${{ steps.d.outputs.date }}" ${TOPIC:+--topic "$TOPIC"}
-      - name: Producer (render the reel)
+      - name: Tools (ffmpeg, Chromium, fonts)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           npm i --no-save playwright@latest @fontsource-variable/geist @fontsource/geist-mono @fontsource/instrument-serif >/dev/null && npx playwright install --with-deps chromium >/dev/null
@@ -51,11 +51,27 @@ jobs:
           cp $F/geist-mono/files/geist-mono-latin-500-normal.woff2 content/fonts/mono.woff2
           cp $F/instrument-serif/files/instrument-serif-latin-400-normal.woff2 content/fonts/serif.woff2
           cp $F/instrument-serif/files/instrument-serif-latin-400-italic.woff2 content/fonts/serif-i.woff2
-          node content/render.mjs --date "${{ steps.d.outputs.date }}"
+      - name: Library agent (old video) or analyst, writer, editor and producer (new reel)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TOPIC: ${{ inputs.topic }}
+          MODE: ${{ inputs.mode || 'auto' }}
+        run: |
+          D="${{ steps.d.outputs.date }}"
+          DOW=$(TZ=Asia/Kolkata date -d "$D" +%u)
+          USE_LIB=no
+          if [ "$MODE" = library ]; then USE_LIB=yes; fi
+          if [ "$MODE" = auto ] && [ -z "$TOPIC" ] && { [ "$DOW" = 2 ] || [ "$DOW" = 4 ] || [ "$DOW" = 6 ]; } && [ -n "$SUPABASE_URL" ]; then USE_LIB=yes; fi
+          if [ "$USE_LIB" = yes ] && node content/library.mjs --date "$D"; then echo "Library reel made"; exit 0; fi
+          node content/brain.mjs --date "$D" ${TOPIC:+--topic "$TOPIC"}
+          node content/render.mjs --date "$D"
       - name: Save the draft
         run: |
           git config user.name "krishilbuilds content team"
           git config user.email "hello@ovrix.in"
+          git add content/queue/${{ steps.d.outputs.date }}/*.json content/queue/${{ steps.d.outputs.date }}/*.txt content/library-posted.json 2>/dev/null || true
           git add content/queue/${{ steps.d.outputs.date }}/*.json content/queue/${{ steps.d.outputs.date }}/*.txt
           git commit -m "Reel draft ${{ steps.d.outputs.date }}" && git push || echo "nothing new"
       - name: Preview for review
@@ -78,6 +94,11 @@ jobs:
       - uses: actions/checkout@v5
         with: { ref: main }
       - run: git pull --ff-only
+      - name: Get the approved reel from the draft job
+        uses: actions/download-artifact@v4
+        with:
+          name: reel-${{ needs.draft.outputs.date }}
+          path: content/queue/${{ needs.draft.outputs.date }}/
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Post to Instagram and YouTube
