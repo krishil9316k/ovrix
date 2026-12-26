@@ -74,4 +74,5 @@ export const LIMITS = {
   transcribe: { bucket: 'tr', perIp: 120, windowSec: 600, perDay: 3000 },
   // scene art costs real money per picture: keep both caps tight
   image:      { bucket: 'img', perIp: 80, windowSec: 3600, perDay: 800 },
+  tts:        { bucket: 'tts', perIp: 200, windowSec: 3600, perDay: 2000 },
 };

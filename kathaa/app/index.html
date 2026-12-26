@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kathaa by Ovrix — turn a voiceover into a full YouTube video</title>
-<meta name="description" content="Upload a voiceover in any of 12 languages. Kathaa plans the chapters and scenes, shows you the cost first, makes the pictures, burns in captions and exports an MP4 with chapters, SRT and a thumbnail.">
+<meta name="description" content="Write a script or upload a voiceover in any of 12 languages. Kathaa plans the chapters and scenes, shows you the cost first, makes the pictures, burns in captions and exports an MP4 with chapters, SRT and a thumbnail.">
 <meta name="theme-color" content="#0a0b0e">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,6 +135,16 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);pad
 .mbox{background:var(--pan);border:1px solid var(--line2);border-radius:14px;padding:20px;max-width:480px;width:100%;display:grid;gap:12px}
 .mbox h3{font:600 18px/1.2 var(--f);letter-spacing:-.01em;text-transform:none;color:var(--ink)}
 .mbox video{width:100%;max-height:56vh;border-radius:8px;background:#000}
+.qbox{max-width:860px;max-height:92vh;overflow:auto}
+.qset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qsum{display:flex;gap:14px;font:400 12px var(--mono);color:var(--mut)}.qsum b{color:var(--ink);font-weight:500}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qlist li{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.qlist b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qlist span{font:400 11.5px var(--mono);color:var(--mut)}
+.qlist .done span{color:var(--ok)}.qlist .bad span{color:var(--bad)}
+#qbadge:not(:empty){margin-left:6px;font:500 11px var(--mono);color:var(--k)}
+@media(max-width:700px){.qset{grid-template-columns:repeat(2,minmax(0,1fr))}.qlist li{grid-template-columns:minmax(0,1fr) auto}.qlist li .bar{grid-column:1/-1}}
 @media(max-width:1000px){
   body{height:auto;display:flex;flex-direction:column}
   .work{display:contents}
@@ -159,6 +169,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);pad
   </nav>
   <span class="sp"></span>
   <span class="saved" id="saved" aria-live="polite"></span>
+  <button class="btn" id="qopen" title="Make many videos at once">Queue<span id="qbadge"></span></button>
   <button class="btn" id="newp" title="Start a new video">New</button>
 </header>
 
@@ -175,9 +186,19 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);pad
   <aside class="panel">
     <!-- 1. voice -->
     <section class="pane on" id="p0">
-      <h2>Your voiceover becomes a full video</h2>
-      <p class="lead">Kathaa reads it, plans chapters and scenes, and shows you the cost before anything is made. Reading and planning are free.</p>
-      <label class="drop" id="drop" tabindex="0">
+      <h2>Your story becomes a full video</h2>
+      <p class="lead">Write a script or drop a voiceover. Kathaa plans chapters and scenes and shows you the cost before anything is made.</p>
+      <div class="seg" id="mode" role="group" aria-label="Start from"><button aria-pressed="true" data-v="script">Write a script</button><button aria-pressed="false" data-v="voice">I have a voiceover</button></div>
+      <div id="voiceBox" class="row" style="gap:10px">
+      <div class="two">
+        <div class="row"><label for="voice">AI voice</label>
+          <select id="voice"><option value="Kore">Kore · firm, clear</option><option value="Charon">Charon · deep storyteller</option><option value="Aoede">Aoede · warm, bright</option><option value="Puck">Puck · upbeat</option><option value="Fenrir">Fenrir · strong, excited</option><option value="Leda">Leda · young, soft</option><option value="Orus">Orus · steady, serious</option><option value="Zephyr">Zephyr · light, friendly</option><option value="Sulafat">Sulafat · warm, mature</option><option value="Gacrux">Gacrux · older, wise</option></select></div>
+        <div class="row"><label for="vstyle">Reading style</label>
+          <select id="vstyle"><option value="story">Storyteller</option><option value="documentary">Documentary</option><option value="energetic">Energetic explainer</option><option value="calm">Calm and slow</option></select></div>
+      </div>
+      <div class="acts"><button class="btn" id="vtest" type="button">Hear this voice</button><span class="note" id="vtestn"></span></div>
+      </div>
+      <label class="drop" id="drop" tabindex="0" hidden>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 15v3a3 3 0 003 3h10a3 3 0 003-3v-3"/></svg>
         <b id="dropt">Drop your voiceover here</b>
         <span id="drops">MP3, WAV, M4A or a video. Up to 30 minutes.</span>
@@ -193,9 +214,10 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);pad
       </div>
       <div class="row"><span class="lab">Video shape</span>
         <div class="seg" id="aspect"><button aria-pressed="true" data-v="16:9">16:9 YouTube</button><button aria-pressed="false" data-v="9:16">9:16 Shorts</button></div></div>
-      <div class="row"><label for="script">Your script (optional)</label>
-        <textarea id="script" placeholder="Paste the exact words you read. Captions then use your spelling instead of the AI's."></textarea></div>
-      <button class="btn pri big" id="read" disabled>Read my voiceover</button>
+      <div class="row"><label for="script" id="scriptL">Your script</label>
+        <textarea id="script" style="min-height:150px" placeholder="Write or paste your story, in any of the 12 languages. Up to about 20 minutes of reading."></textarea>
+        <span class="note" id="scriptN"></span></div>
+      <button class="btn pri big" id="read">Make the voice and plan the video</button>
       <div class="bar" hidden id="rbar"><i></i></div>
       <p class="status" id="rstat" aria-live="polite"></p>
     </section>
@@ -264,13 +286,34 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);pad
 
 <section class="dock">
   <div class="dhead"><span id="dinfo">No scenes yet</span><span id="dlang"></span></div>
-  <div class="strip" id="strip"><div class="empty">Scenes appear here after Kathaa reads your voiceover.</div></div>
+  <div class="strip" id="strip"><div class="empty">Scenes appear here after Kathaa reads your story.</div></div>
 </section>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="mbox"><h3 id="mt">Your video is ready</h3><video id="mv" controls playsinline></video>
     <div class="acts"><a class="btn pri" id="mdl" download>Download</a><button class="btn" id="mclose">Close</button></div>
     <p class="note" id="mnote"></p></div>
+</div>
+
+<div class="modal" id="qmodal" hidden role="dialog" aria-modal="true" aria-labelledby="qt">
+  <div class="mbox qbox"><div class="dhead" style="align-items:center"><h3 id="qt">Queue</h3><button class="btn" id="qclose">Close</button></div>
+    <p class="note">Drop in many scripts, walk away, come back to finished MP4s. Every video uses the settings below and is approved for you. Keep this tab open while it runs.</p>
+    <div class="row"><label for="qtext">Scripts (put a line with --- between videos)</label><textarea id="qtext" style="min-height:120px" placeholder="First story…&#10;---&#10;Second story…"></textarea></div>
+    <div class="acts"><label class="btn">Add .txt files<input type="file" id="qfiles" accept=".txt,text/plain" multiple hidden></label><span class="note" id="qcount"></span></div>
+    <div class="qset">
+      <div class="row"><label for="qvoice">Voice</label><select id="qvoice"></select></div>
+      <div class="row"><label for="qstyle">Style</label><select id="qstyle"></select></div>
+      <div class="row"><label for="qlang">Language</label><select id="qlang"></select></div>
+      <div class="row"><label for="qaspect">Shape</label><select id="qaspect"><option value="16:9">16:9 YouTube</option><option value="9:16">9:16 Shorts</option></select></div>
+      <div class="row"><label for="qlook">Look</label><select id="qlook"></select></div>
+      <div class="row"><label for="qsrc">Pictures</label><select id="qsrc"><option value="art">AI art</option><option value="archive">Archive photos</option></select></div>
+      <div class="row"><label for="qcap">Captions</label><select id="qcap"><option value="karaoke">Karaoke</option><option value="clean">Clean</option><option value="pop">Bold pop</option><option value="off">None</option></select></div>
+      <div class="row"><label for="qqual">Quality</label><select id="qqual"><option value="1080">1080p</option><option value="720">720p (faster)</option></select></div>
+    </div>
+    <div class="acts"><button class="btn" id="qadd">Add to queue</button><button class="btn pri" id="qrun">Start the queue</button><button class="btn" id="qclear">Clear finished</button></div>
+    <div class="qsum" id="qsum"></div>
+    <ol class="qlist" id="qlist"></ol>
+  </div>
 </div>
 
 <audio id="vo" preload="auto"></audio>
@@ -304,19 +347,19 @@ const PACE={slow:8,medium:5,fast:3};
 const LANG_NAME={gu:'Gujarati',hi:'Hindi',mr:'Marathi',bn:'Bengali',ta:'Tamil',te:'Telugu',kn:'Kannada',ml:'Malayalam',pa:'Punjabi',or:'Odia',hinglish:'Hinglish',en:'English'};
 
 /* ---------- project state ---------- */
-function blank(){return{id:uid(),aspect:'16:9',lang:'',pace:'medium',script:'',src:'art',look:'cinematic',title:'',chapters:[],cast:[],scenes:[],words:[],yt:null,capStyle:'karaoke',capPos:'low',audioName:'',dur:0,step:0,maxStep:0}}
+function blank(){return{id:uid(),mode:'script',voice:'Kore',vstyle:'story',aspect:'16:9',lang:'',pace:'medium',script:'',src:'art',look:'cinematic',title:'',chapters:[],cast:[],scenes:[],words:[],yt:null,capStyle:'karaoke',capPos:'low',audioName:'',dur:0,step:0,maxStep:0}}
 let P=blank();
 let AUDIO=null,AUDIO16=null,AUDIOFILE=null;   // decoded voiceover (48 kHz for export, 16 kHz mono for reading)
 const IMG=new Map();                            // scene/cast id -> {bmp, blob, url}
-let HAS_AI=false,HAS_IMG=false,BUSY=false,SEL=null;
+let HAS_AI=false,HAS_IMG=false,BUSY=false,SEL=null,QRUN=false;
 
 /* ---------- storage: one project kept in this browser (IndexedDB) ---------- */
 const DB=(()=>{let d;const open=()=>d||(d=new Promise((res,rej)=>{const r=indexedDB.open('kathaa',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('kv',mode),s=t.objectStore('kv'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})};
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),clear:()=>tx('readwrite',s=>s.clear())}})();
 let saveT=0;
-function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.set('project',JSON.parse(JSON.stringify(P)));$('#saved').textContent='Saved in this browser'}catch(e){$('#saved').textContent=''}},400)}
-async function saveImg(id,blob){try{await DB.set('img:'+id,blob)}catch(e){}}
+function save(){if(QRUN)return;clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.set('project',JSON.parse(JSON.stringify(P)));$('#saved').textContent='Saved in this browser'}catch(e){$('#saved').textContent=''}},400)}
+async function saveImg(id,blob){if(QRUN)return;try{await DB.set('img:'+id,blob)}catch(e){}}
 async function restore(){
   try{const p=await DB.get('project');if(!p||!p.scenes)return false;const f=await DB.get('audio');if(!f)return false;
     P={...blank(),...p};await loadAudio(f,true);
@@ -352,6 +395,27 @@ const fromB64=(d,mime)=>{const bin=atob(d),u=new Uint8Array(bin.length);for(let 
 async function jpeg64(blob,max=640){const bmp=await createImageBitmap(blob),s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=new OffscreenCanvas(Math.round(bmp.width*s),Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return b64(await (await c.convertToBlob({type:'image/jpeg',quality:.85})).arrayBuffer())}
 
 /* ---------- 1. voice ---------- */
+const LANG_TTS={gu:'Gujarati',hi:'Hindi',mr:'Marathi',bn:'Bengali',ta:'Tamil',te:'Telugu',kn:'Kannada',ml:'Malayalam',pa:'Punjabi',or:'Odia',hinglish:'Hinglish (Hindi in Latin letters, natural Indian accent)',en:'English with a natural Indian accent'};
+// split a script into short pieces at sentence ends, so each voice request stays small
+function pieces(text,max=480){const parts=text.replace(/\r/g,'').split(/(?<=[.!?।॥])\s+|\n+/).map(x=>x.trim()).filter(Boolean),out=[];let cur='';
+  for(const p of parts){if(p.length>max){if(cur){out.push(cur);cur=''}for(let i=0;i<p.length;i+=max)out.push(p.slice(i,i+max));continue}
+    if((cur+' '+p).trim().length>max){out.push(cur);cur=p}else cur=(cur+' '+p).trim()}
+  if(cur)out.push(cur);return out}
+// script -> one WAV file (24 kHz mono) with a short breath between pieces
+async function makeVoice(text,voice,style,lang,onp){
+  const ps=pieces(text);if(!ps.length)throw new Error('Write your script first.');
+  const pcm=new Array(ps.length);let done=0,rate=24000;
+  await pool(ps,3,async(t,k)=>{const j=await post('/api/tts',{text:t,voice,style,lang:LANG_TTS[lang]||''});rate=j.rate||24000;
+    const bin=atob(j.audio),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);pcm[k]=new Int16Array(u.buffer,0,u.length>>1);done++;onp&&onp(done,ps.length)});
+  const gap=Math.round(rate*.28),len=pcm.reduce((a,x)=>a+x.length+gap,0),all=new Float32Array(len);let o=0;
+  for(const x of pcm){for(let i=0;i<x.length;i++)all[o+i]=x[i]/32768;o+=x.length+gap}
+  return new File([wav(all,rate)],'kathaa-voice.wav',{type:'audio/wav'})}
+const MODE=()=>$('#mode [aria-pressed=true]').dataset.v;
+function setMode(m){$$('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('#voiceBox').hidden=m!=='script';$('#drop').hidden=m!=='voice';
+  $('#scriptL').textContent=m==='script'?'Your script':'Your script (optional)';
+  $('#script').placeholder=m==='script'?'Write or paste your story, in any of the 12 languages. Up to about 20 minutes of reading.':"Paste the exact words you read. Captions then use your spelling instead of the AI's.";
+  $('#read').textContent=m==='script'?'Make the voice and plan the video':'Read my voiceover';$('#read').disabled=m==='voice'&&!AUDIO16;P.mode=m;save()}
+function scriptNote(){const t=$('#script').value.trim(),w=t?t.split(/\s+/).length:0;$('#scriptN').textContent=w?`${w} words · about ${fmt(w/2.4)} of video`:''}
 async function loadAudio(file,quiet){
   const buf=await file.arrayBuffer();
   const full=await new OfflineAudioContext(2,1,48000).decodeAudioData(buf.slice(0));
@@ -381,9 +445,17 @@ function layWords(ws,win){const w=ws.map(x=>x.length+2),W=w.reduce((a,b)=>a+b,0)
 function segWords(segs){const out=[];for(const g of segs){const ws=String(g.text).trim().split(/\s+/).filter(Boolean);if(!ws.length)continue;out.push(...layWords(ws,[[g.start,Math.max(g.end,g.start+.3)]]))}return out}
 
 async function read(){
-  if(BUSY||!AUDIO16)return;BUSY=true;$('#read').disabled=true;const bar=$('#rbar');bar.hidden=false;const st=$('#rstat');st.className='status';
+  if(BUSY)return;if(MODE()==='voice'&&!AUDIO16)return;BUSY=true;$('#read').disabled=true;const bar=$('#rbar');bar.hidden=false;const st=$('#rstat');st.className='status';
   try{
-    P.lang=$('#lang').value;P.pace=$('#pace').value;P.script=$('#script').value.trim();P.aspect=$('#aspect [aria-pressed=true]').dataset.v;
+    if(MODE()==='script'){
+      const text=$('#script').value.trim();if(text.split(/\s+/).length<15)throw new Error('Write at least a few sentences first.');
+      if(!HAS_AI)throw new Error('The AI voice needs the online version of Kathaa.');
+      st.textContent='Recording the voice…';
+      const f=await makeVoice(text,$('#voice').value,$('#vstyle').value,$('#lang').value,(d,n)=>{bar.firstChild.style.width=(d/n*45)+'%';st.textContent=`Recording the voice · ${d} of ${n} parts`});
+      for(const k of IMG.keys())DB.del('img:'+k);IMG.clear();SEL=null;
+      const keep={aspect:P.aspect,mode:'script'};P={...blank(),...keep};await loadAudio(f);$('#script').value=text;
+    }
+    P.lang=$('#lang').value;P.pace=$('#pace').value;P.script=$('#script').value.trim();P.aspect=$('#aspect [aria-pressed=true]').dataset.v;P.voice=$('#voice').value;P.vstyle=$('#vstyle').value;
     let segs=[];
     if(P.script){
       st.textContent='Timing your script to your voice…';
@@ -408,7 +480,7 @@ async function read(){
     bar.firstChild.style.width='100%';st.textContent='';
     P.maxStep=Math.max(P.maxStep,1);go(1);save();
   }catch(e){st.textContent=e.message;st.className='status bad'}
-  finally{BUSY=false;$('#read').disabled=false;setTimeout(()=>{bar.hidden=true;bar.firstChild.style.width=0},600)}
+  finally{BUSY=false;$('#read').disabled=MODE()==='voice'&&!AUDIO16;setTimeout(()=>{bar.hidden=true;bar.firstChild.style.width=0},600)}
 }
 function groupSegs(words,n){const out=[];for(let i=0;i<words.length;i+=n){const g=words.slice(i,i+n);out.push({start:g[0].s,end:g[g.length-1].e,text:g.map(x=>x.w).join(' ')})}return out}
 
@@ -510,22 +582,25 @@ async function makeArchive(s,skip=0){
 let MINE=[];
 async function makeMine(s,i){if(!MINE.length)throw new Error('Choose your pictures first');await setImg(s.id,MINE[i%MINE.length])}
 
+// makes every missing picture; used by the editor and by the queue
+async function makeAll(onp){
+  if(P.src==='art'){
+    if(!HAS_IMG)throw new Error('AI art needs the online version of Kathaa. Go back and pick archive photos or your own pictures.');
+    const cast=P.cast.filter(c=>!IMG.has(c.id));
+    if(cast.length){onp&&onp(-1,0,'Designing your cast…');await pool(cast,3,c=>makeCast(c).catch(()=>{}))}
+  }
+  const todo=P.scenes.filter(s=>!IMG.has(s.id));let done=P.scenes.length-todo.length,fails=0;const total=P.scenes.length;
+  await pool(todo,P.src==='art'?3:4,async s=>{
+    const i=P.scenes.indexOf(s);s.status='busy';mark(s);
+    try{if(P.src==='art')await makeArt(s);else if(P.src==='archive')await makeArchive(s).catch(async e=>{if(HAS_IMG){s.credit=null;await makeArt(s)}else throw e});else await makeMine(s,i);s.status='ok';s.note=''}
+    catch(e){s.status='bad';s.note=e.message;fails++;if(/daily/i.test(e.message))throw e}
+    done++;onp&&onp(done,total,'',s)});
+  return{fails,total}}
 async function generate(){
   if(BUSY)return;BUSY=true;go(2);P.maxStep=Math.max(P.maxStep,2);
   const bar=$('#gbar'),st=$('#gstat');st.className='status';bar.hidden=false;
   try{
-    if(P.src==='art'){
-      if(!HAS_IMG)throw new Error('AI art needs the online version of Kathaa. Go back and pick archive photos or your own pictures.');
-      const cast=P.cast.filter(c=>!IMG.has(c.id));
-      if(cast.length){st.textContent='Designing your cast…';await pool(cast,3,c=>makeCast(c).catch(e=>{st.textContent=c.name+': '+e.message}))}
-    }
-    const todo=P.scenes.filter(s=>!IMG.has(s.id));let done=P.scenes.length-todo.length,fails=0;
-    const total=P.scenes.length;
-    await pool(todo,P.src==='art'?3:4,async s=>{
-      const i=P.scenes.indexOf(s);s.status='busy';mark(s);
-      try{if(P.src==='art')await makeArt(s);else if(P.src==='archive')await makeArchive(s).catch(async e=>{if(HAS_IMG){s.credit=null;await makeArt(s)}else throw e});else await makeMine(s,i);s.status='ok';s.note=''}
-      catch(e){s.status='bad';s.note=e.message;fails++;if(/daily/i.test(e.message))throw e}
-      done++;bar.firstChild.style.width=(done/total*100)+'%';st.textContent=`${done} of ${total} scenes ready`;mark(s);if(SEL===s.id)select(s.id);save()});
+    const {fails,total}=await makeAll((done,total,msg,s)=>{if(msg){st.textContent=msg;return}bar.firstChild.style.width=(done/total*100)+'%';st.textContent=`${done} of ${total} scenes ready`;if(s){mark(s);if(SEL===s.id)select(s.id)}save()});
     st.textContent=fails?`${fails} scene${fails>1?'s':''} could not be made. Pick one in the strip and try again.`:`All ${total} scenes are ready. Press play, then fix any scene you don't like.`;
     if(fails)st.className='status bad';
   }catch(e){st.textContent=e.message;st.className='status bad'}
@@ -568,7 +643,7 @@ function select(id){
   const vo=$('#vo');if(vo.paused){vo.currentTime=s.s+.01;tick()}
 }
 function strip(){
-  const el=$('#strip');if(!P.scenes.length){el.innerHTML='<div class="empty">Scenes appear here after Kathaa reads your voiceover.</div>';$('#dinfo').textContent='No scenes yet';return}
+  const el=$('#strip');if(!P.scenes.length){el.innerHTML='<div class="empty">Scenes appear here after Kathaa reads your story.</div>';$('#dinfo').textContent='No scenes yet';return}
   let ci=0,h='';
   P.scenes.forEach((s,i)=>{while(ci<P.chapters.length&&P.chapters[ci].t<=s.s+.01){h+=`<span class="ch">${esc(P.chapters[ci].title)}</span>`;ci++}
     const im=IMG.get(s.id);h+=`<button class="sc${P.aspect==='9:16'?' v':''}" data-id="${s.id}" aria-label="Scene ${i+1}" aria-current="${SEL===s.id}"><i class="st ${s.status==='ok'?'ok':s.status==='bad'?'bad':''}"></i>${im?`<img src="${im.url}" alt="" loading="lazy">`:'<div class="ph"></div>'}<span>${fmt(s.s)}</span></button>`});
@@ -641,9 +716,9 @@ $('#vo').onpause=()=>{$('#pico').innerHTML='<path d="M5 3l12 7-12 7z" fill="curr
 $('#seek').oninput=e=>{$('#vo').currentTime=e.target.value/1000*P.dur;tick()};
 
 /* ---------- 4. export: fast MP4 with WebCodecs, real-time recording as a fallback ---------- */
-async function render(){
-  if(BUSY)return;BUSY=true;const btn=$('#render'),bar=$('#xbar'),st=$('#xstat');btn.disabled=true;bar.hidden=false;st.className='status';$('#vo').pause();
-  const q=+$('#qual').value,fps=+$('#fps').value,[W,H]=P.aspect==='9:16'?[Math.round(q*9/16/2)*2,q]:[Math.round(q*16/9/2)*2,q];
+// draws every frame and encodes the MP4; used by the editor and by the queue
+async function renderBlob(q,fps,onp,bar){
+  const [W,H]=P.aspect==='9:16'?[Math.round(q*9/16/2)*2,q]:[Math.round(q*16/9/2)*2,q];
   const c=document.createElement('canvas');c.width=W;c.height=H;const gg=c.getContext('2d',{alpha:false});
   await loadFonts();let blob,ext='mp4';const t0=performance.now();
   try{
@@ -656,15 +731,20 @@ async function render(){
     await out.start();
     const n=Math.ceil(P.dur*fps);
     for(let i=0;i<n;i++){const t=i/fps;frame(gg,t,W,H);await vs.add(t,1/fps);
-      if(i%15===0){bar.firstChild.style.width=(i/n*100)+'%';const el=(performance.now()-t0)/1000,left=el/(i+1)*(n-i);st.textContent=`Rendering ${fmt(t)} of ${fmt(P.dur)} · about ${fmt(left)} left`;await sleep(0)}}
+      if(i%15===0){const el=(performance.now()-t0)/1000;onp&&onp(i/n,t,el/(i+1)*(n-i));await sleep(0)}}
     if(as)await as.add(AUDIO);
     await out.finalize();blob=new Blob([out.target.buffer],{type:'video/mp4'});
   }catch(e){
     if(e.message!=='no-webcodecs')console.warn(e);
-    st.textContent='This browser cannot export fast. Recording in real time instead (keep this tab open)…';
-    ({blob,ext}=await realtime(c,gg,W,H,fps,bar));
+    onp&&onp(-1);
+    ({blob,ext}=await realtime(c,gg,W,H,fps,bar||{firstChild:{style:{}}}));
   }
-  const took=(performance.now()-t0)/1000,url=URL.createObjectURL(blob),name=(P.title||'kathaa').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,60)+'.'+ext;
+  return{blob,ext,W,H,took:(performance.now()-t0)/1000}}
+async function render(){
+  if(BUSY)return;BUSY=true;const btn=$('#render'),bar=$('#xbar'),st=$('#xstat');btn.disabled=true;bar.hidden=false;st.className='status';$('#vo').pause();
+  const fps=+$('#fps').value;
+  const {blob,ext,W,H,took}=await renderBlob(+$('#qual').value,fps,(p,t,left)=>{if(p<0){st.textContent='This browser cannot export fast. Recording in real time instead (keep this tab open)…';return}bar.firstChild.style.width=(p*100)+'%';st.textContent=`Rendering ${fmt(t)} of ${fmt(P.dur)} · about ${fmt(left)} left`},bar);
+  const url=URL.createObjectURL(blob),name=(P.title||'kathaa').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,60)+'.'+ext;
   bar.firstChild.style.width='100%';st.textContent=`Done: ${fmt(P.dur)} video in ${fmt(took)}.`;
   $('#mv').src=url;$('#mdl').href=url;$('#mdl').download=name;$('#mnote').textContent=`${W}×${H}, ${fps} fps, ${(blob.size/1048576).toFixed(1)} MB. No watermark. Archive photo credits are in the description.`;$('#modal').hidden=false;
   BUSY=false;btn.disabled=false;setTimeout(()=>bar.hidden=true,800)}
@@ -707,7 +787,7 @@ const drop=$('#drop');drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.prev
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)pick(f)});
 $('#vfile').onchange=e=>{const f=e.target.files[0];if(f)pick(f);e.target.value=''};
 async function pick(f){const st=$('#rstat');st.className='status';st.textContent='Opening '+f.name+'…';
-  try{for(const k of IMG.keys())DB.del('img:'+k);IMG.clear();const keep={aspect:P.aspect,lang:$('#lang').value,pace:$('#pace').value};P={...blank(),...keep};SEL=null;strip();await loadAudio(f);st.textContent='';save()}
+  try{for(const k of IMG.keys())DB.del('img:'+k);IMG.clear();const keep={aspect:P.aspect,lang:$('#lang').value,pace:$('#pace').value,mode:'voice'};P={...blank(),...keep};SEL=null;strip();await loadAudio(f);st.textContent='';save()}
   catch(e){st.textContent=e.message||'Could not open this file. Try MP3, WAV or M4A.';st.className='status bad'}}
 $('#read').onclick=read;
 $$('#aspect button').forEach(b=>b.onclick=()=>{$$('#aspect button').forEach(x=>x.setAttribute('aria-pressed',x===b));P.aspect=b.dataset.v;capGroups.k=null;strip();tick();save()});
@@ -726,13 +806,75 @@ $('#capPos').onchange=e=>{P.capPos=e.target.value;tick();save()};
 $('#newp').onclick=async()=>{if(BUSY)return;if(P.scenes.length&&!confirm('Start a new video? This one is removed from this browser.'))return;await DB.clear().catch(()=>{});location.reload()};
 addEventListener('keydown',e=>{if(e.key===' '&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&!$('#play').disabled){e.preventDefault();$('#play').click()}});
 
+/* ---------- queue: many scripts in, finished MP4s out ---------- */
+let Q=[];
+const qsave=()=>DB.set('queue',Q.map(({url,...j})=>j)).catch(()=>{});
+const SAMPLE={hi:'नमस्ते, आपकी कहानी इसी आवाज़ में सुनाई जाएगी।',gu:'નમસ્તે, તમારી વાર્તા આ અવાજમાં સંભળાશે.',mr:'नमस्कार, तुमची गोष्ट या आवाजात ऐकू येईल.',bn:'নমস্কার, আপনার গল্প এই কণ্ঠে শোনা যাবে।',ta:'வணக்கம், உங்கள் கதை இந்தக் குரலில் ஒலிக்கும்.',te:'నమస్కారం, మీ కథ ఈ గొంతులో వినిపిస్తుంది.',kn:'ನಮಸ್ಕಾರ, ನಿಮ್ಮ ಕಥೆ ಈ ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿಸುತ್ತದೆ.',ml:'നമസ്കാരം, നിങ്ങളുടെ കഥ ഈ ശബ്ദത്തിൽ കേൾക്കാം.',pa:'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਤੁਹਾਡੀ ਕਹਾਣੀ ਇਸ ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣਾਈ ਦੇਵੇਗੀ।',or:'ନମସ୍କାର, ଆପଣଙ୍କ କାହାଣୀ ଏହି ସ୍ୱରରେ ଶୁଣାଯିବ।',hinglish:'Namaste, aapki kahani isi awaaz mein sunai degi.',en:'Hello, this is how your story will sound.'};
+function qfill(){
+  const copy=(from,to)=>{$(to).innerHTML=$(from).innerHTML};copy('#voice','#qvoice');copy('#vstyle','#qstyle');copy('#lang','#qlang');
+  $('#qlang').querySelector('option[value=""]')?.remove();$('#qlang').value=$('#lang').value||'hi';$('#qvoice').value=$('#voice').value;$('#qstyle').value=$('#vstyle').value;
+  $('#qlook').innerHTML=Object.entries(LOOKS).map(([k,l])=>`<option value="${k}">${esc(l.n)}</option>`).join('');$('#qlook').value=P.look||'cinematic';$('#qaspect').value=P.aspect}
+function qsplit(){return $('#qtext').value.split(/^\s*-{3,}\s*$/m).map(t=>t.trim()).filter(t=>t.split(/\s+/).length>=15)}
+function qrender(){
+  const n=k=>Q.filter(j=>j.status===k).length;
+  $('#qsum').innerHTML=Q.length?`<span><b>${n('queued')}</b> waiting</span><span><b>${n('working')}</b> working</span><span><b>${n('done')}</b> done</span>${n('bad')?`<span><b>${n('bad')}</b> stopped</span>`:''}`:'';
+  $('#qlist').innerHTML=Q.map(j=>`<li class="${j.status}"><div><b>${esc(j.title)}</b><span>${esc(j.stage)}</span></div><div class="bar"><i style="width:${Math.round((j.p||0)*100)}%"></i></div><div class="acts">${j.status==='done'&&j.url?`<a class="btn pri" href="${j.url}" download="${esc(j.name||'kathaa.mp4')}">Download</a><button class="btn" data-copy="${j.id}">Description</button>`:j.status==='bad'?`<button class="btn" data-retry="${j.id}">Try again</button>`:j.status==='queued'?`<button class="btn" data-del="${j.id}">Remove</button>`:''}</div></li>`).join('');
+  const w=Q.filter(j=>j.status==='working'||j.status==='queued').length;$('#qbadge').textContent=w?w:'';$('#qrun').disabled=QRUN||!Q.some(j=>j.status==='queued');$('#qrun').textContent=QRUN?'Running…':'Start the queue'}
+function qadd(){
+  const ts=qsplit();if(!ts.length){$('#qcount').textContent='Add at least one script of a few sentences.';return}
+  const set={voice:$('#qvoice').value,style:$('#qstyle').value,lang:$('#qlang').value,aspect:$('#qaspect').value,look:$('#qlook').value,src:$('#qsrc').value,cap:$('#qcap').value,qual:$('#qqual').value};
+  for(const t of ts)Q.push({id:uid(),title:t.split(/\s+/).slice(0,8).join(' ')+'…',text:t,set,status:'queued',stage:'Waiting',p:0});
+  $('#qtext').value='';$('#qcount').textContent=`${ts.length} added`;qsave();qrender()}
+async function qrun(){
+  if(QRUN||BUSY)return;if(!HAS_AI){$('#qcount').textContent='The queue needs the online version of Kathaa.';return}
+  try{await DB.set('project',JSON.parse(JSON.stringify(P)))}catch(e){}
+  QRUN=true;BUSY=true;$('#vo').pause();qrender();
+  const stage=(j,t,p)=>{j.stage=t;if(p!=null)j.p=p;qrender()};
+  for(const j of Q){if(j.status!=='queued')continue;
+    try{j.status='working';const S=j.set;IMG.clear();SEL=null;
+      P={...blank(),aspect:S.aspect,lang:S.lang,look:S.look,src:S.src,capStyle:S.cap,mode:'script',voice:S.voice,vstyle:S.style};
+      stage(j,'Recording the voice',0);
+      const f=await makeVoice(j.text,S.voice,S.style,S.lang,(d,n)=>stage(j,`Recording the voice · ${d} of ${n}`,d/n*.15));
+      await loadAudio(f,true);P.script=j.text;const win=speechWindows();P.words=layWords(j.text.split(/\s+/).filter(Boolean),win.length?win:[[0,P.dur]]);
+      stage(j,'Planning chapters and scenes',.18);await plan(groupSegs(P.words,10));if(P.title)j.title=P.title;
+      const r1=await makeAll((d,t,msg)=>stage(j,msg||`Drawing scene ${d} of ${t}`,d>0?.2+d/t*.5:null));
+      stage(j,'Rendering',.72);const r=await renderBlob(+S.qual,30,(p)=>{if(p>=0)stage(j,`Rendering ${Math.round(p*100)}%`,.72+p*.28)});
+      j.name=(P.title||'kathaa').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,60)+'.'+r.ext;j.desc=description();
+      try{await DB.set('job:'+j.id,r.blob)}catch(e){}
+      j.url=URL.createObjectURL(r.blob);j.status='done';j.p=1;j.stage=`${fmt(P.dur)} · ${(r.blob.size/1048576).toFixed(1)} MB${r1.fails?` · ${r1.fails} scene${r1.fails>1?'s':''} left blank`:''}`;
+    }catch(e){j.status='bad';j.stage=e.message;if(/daily/i.test(e.message)){qsave();break}}
+    qsave();qrender()}
+  // back to the video that was open in the editor
+  IMG.clear();P=blank();QRUN=false;
+  if(await restore()){strip();go(Math.min(P.step,P.maxStep))}else{strip();go(0)}
+  BUSY=false;tick();qrender()}
+async function qload(){try{const q=await DB.get('queue');if(!Array.isArray(q))return;Q=q;for(const j of Q){if(j.status==='working'){j.status='queued';j.stage='Waiting';j.p=0}if(j.status==='done'){const b=await DB.get('job:'+j.id);if(b)j.url=URL.createObjectURL(b);else{j.status='bad';j.stage='File no longer in this browser'}}}}catch(e){}qrender()}
+$('#qopen').onclick=()=>{qfill();qrender();$('#qmodal').hidden=false};
+$('#qclose').onclick=()=>{$('#qmodal').hidden=true};
+$('#qadd').onclick=qadd;$('#qrun').onclick=qrun;
+$('#qtext').oninput=()=>{const n=qsplit().length;$('#qcount').textContent=n?`${n} script${n>1?'s':''} ready to add`:''};
+$('#qfiles').onchange=async e=>{const t=await Promise.all([...e.target.files].map(f=>f.text()));$('#qtext').value=[$('#qtext').value.trim(),...t.map(x=>x.trim())].filter(Boolean).join('\n---\n');$('#qtext').oninput();e.target.value=''};
+$('#qclear').onclick=async()=>{for(const j of Q.filter(j=>j.status==='done')){DB.del('job:'+j.id);URL.revokeObjectURL(j.url)}Q=Q.filter(j=>j.status!=='done');qsave();qrender()};
+$('#qlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.copy||b.dataset.retry||b.dataset.del,j=Q.find(x=>x.id===id);if(!j)return;
+  if(b.dataset.copy){try{await navigator.clipboard.writeText(j.desc||'');b.textContent='Copied'}catch(_){b.textContent='Copy failed'}}
+  if(b.dataset.retry){j.status='queued';j.stage='Waiting';j.p=0;qsave();qrender()}
+  if(b.dataset.del){Q=Q.filter(x=>x!==j);qsave();qrender()}};
+addEventListener('beforeunload',e=>{if(QRUN){e.preventDefault();e.returnValue=''}});
+
+/* ---------- script mode controls ---------- */
+$$('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v));
+$('#script').addEventListener('input',scriptNote);
+$('#vtest').onclick=async()=>{const b=$('#vtest'),n=$('#vtestn');if(!HAS_AI){n.textContent='Needs the online version.';return}b.disabled=true;n.textContent='Recording a sample…';
+  try{const lang=$('#lang').value||'hi',f=await makeVoice(SAMPLE[lang]||SAMPLE.en,$('#voice').value,$('#vstyle').value,lang);const a=new Audio(URL.createObjectURL(f));await a.play();n.textContent=''}catch(e){n.textContent=e.message}b.disabled=false};
+
 /* ---------- start ---------- */
 (async()=>{
   tick();
   const ok=await fetch('/api/ai').then(r=>r.ok?r.json():{}).catch(()=>({}));HAS_AI=HAS_IMG=!!ok.ok;
   if(!HAS_AI)$('#drops').textContent='MP3, WAV, M4A or a video. Offline here: paste your script to time captions.';
-  if(await restore()){
-    $('#lang').value=P.lang;$('#pace').value=P.pace;$('#script').value=P.script;$$('#aspect button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===P.aspect));
+  qload();
+  if(!(await restore()))setMode('script');else{
+    $('#lang').value=P.lang;$('#pace').value=P.pace;$('#script').value=P.script;$('#voice').value=P.voice||'Kore';$('#vstyle').value=P.vstyle||'story';setMode(P.mode||'voice');scriptNote();$$('#aspect button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===P.aspect));
     $('#capStyle').value=P.capStyle;$('#capPos').value=P.capPos;strip();$('#toExport').disabled=!P.scenes.some(s=>IMG.has(s.id));go(Math.min(P.step,P.maxStep));$('#saved').textContent='Restored from this browser';tick()}
 })();
 </script>
