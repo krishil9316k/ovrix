@@ -1,0 +1,49 @@
+# Studio radar: every 6 hours the trend radar scans the web and updates studio/data/radar.json.
+# Each morning (05:45 IST) the planner refreshes the 7-day calendar from it.
+# The Studio dashboard (ovrix.in/studio) reads these files.
+name: Studio radar
+
+on:
+  schedule:
+    - cron: '15 0,6,12,18 * * *'   # 05:45, 11:45, 17:45, 23:45 IST
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: 'Also rebuild the 7-day calendar now'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio-data
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Trend radar
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node content/radar.mjs
+      - name: Planner (mornings, or when asked)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.plan }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          H=$(date -u +%H)
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "$H" = 00 ]; then node content/planner.mjs; else echo "Planner runs at 05:45 IST"; fi
+      - name: Save
+        run: |
+          node content/index-queue.mjs
+          git config user.name "krishilbuilds content team"
+          git config user.email "hello@ovrix.in"
+          git add studio/data
+          git commit -m "Studio: radar $(TZ=Asia/Kolkata date '+%d %b %H:%M')" && git pull --rebase -q && git push || echo "nothing new"

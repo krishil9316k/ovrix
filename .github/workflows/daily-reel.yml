@@ -62,8 +62,12 @@ jobs:
           D="${{ steps.d.outputs.date }}"
           DOW=$(TZ=Asia/Kolkata date -d "$D" +%u)
           USE_LIB=no
+          PLAN=$(node -e "import('./content/planner.mjs').then(m=>m.today()).then(d=>console.log(d?.kind||''))" 2>/dev/null || true)
           if [ "$MODE" = library ]; then USE_LIB=yes; fi
-          if [ "$MODE" = auto ] && [ -z "$TOPIC" ] && { [ "$DOW" = 2 ] || [ "$DOW" = 4 ] || [ "$DOW" = 6 ]; } && [ -n "$SUPABASE_URL" ]; then USE_LIB=yes; fi
+          if [ "$MODE" = auto ] && [ -z "$TOPIC" ] && [ -n "$SUPABASE_URL" ]; then
+            if [ "$PLAN" = library ]; then USE_LIB=yes
+            elif [ -z "$PLAN" ] && { [ "$DOW" = 2 ] || [ "$DOW" = 4 ] || [ "$DOW" = 6 ]; }; then USE_LIB=yes; fi
+          fi
           if [ "$USE_LIB" = yes ] && node content/library.mjs --date "$D"; then echo "Library reel made"; exit 0; fi
           node content/brain.mjs --date "$D" ${TOPIC:+--topic "$TOPIC"}
           node content/render.mjs --date "$D"
@@ -71,9 +75,10 @@ jobs:
         run: |
           git config user.name "krishilbuilds content team"
           git config user.email "hello@ovrix.in"
-          git add content/queue/${{ steps.d.outputs.date }}/*.json content/queue/${{ steps.d.outputs.date }}/*.txt content/library-posted.json 2>/dev/null || true
+          node content/index-queue.mjs
+          git add studio/data content/library-posted.json 2>/dev/null || true
           git add content/queue/${{ steps.d.outputs.date }}/*.json content/queue/${{ steps.d.outputs.date }}/*.txt
-          git commit -m "Reel draft ${{ steps.d.outputs.date }}" && git push || echo "nothing new"
+          git commit -m "Reel draft ${{ steps.d.outputs.date }}" && git pull --rebase -q && git push || echo "nothing new"
       - name: Preview for review
         uses: actions/upload-artifact@v4
         with:
@@ -117,4 +122,5 @@ jobs:
         run: |
           git config user.name "krishilbuilds content team"
           git config user.email "hello@ovrix.in"
-          git add content/queue/${{ needs.draft.outputs.date }}/published.json 2>/dev/null && git commit -m "Posted ${{ needs.draft.outputs.date }}" && git push || true
+          node content/index-queue.mjs
+          git add studio/data content/queue/${{ needs.draft.outputs.date }}/published.json 2>/dev/null && git commit -m "Posted ${{ needs.draft.outputs.date }}" && git pull --rebase -q && git push || true

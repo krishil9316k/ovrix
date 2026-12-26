@@ -71,6 +71,20 @@ export function validate(s) {
 
 export async function analyst(date, ownTopic = '') {
   if (ownTopic) return { topics: [{ title: ownTopic, why: 'chosen by Krishil', angle: ownTopic }], sources: [] };
+  // 1) the planner's calendar for today, 2) the radar's hottest trends, 3) a fresh web search
+  try {
+    const { today } = await import('./planner.mjs');
+    const plan = await today();
+    if (plan?.topic && plan.kind !== 'library') {
+      const radar = JSON.parse(await fs.readFile(path.join(HERE, '..', 'studio', 'data', 'radar.json'), 'utf8').catch(() => '{}'));
+      const backup = (radar.top?.today || []).slice(0, 2).map((t) => ({ title: t.title, why: t.why, angle: t.angle, source: t.source }));
+      return { topics: [{ title: plan.topic, why: plan.why, angle: [plan.angle, plan.hook && `Hook idea: ${plan.hook}`].filter(Boolean).join(' · ') }, ...backup], sources: [] };
+    }
+    const radar = JSON.parse(await fs.readFile(path.join(HERE, '..', 'studio', 'data', 'radar.json'), 'utf8'));
+    if (Date.now() - Date.parse(radar.updated) < 12 * 3600e3 && radar.top?.today?.length) {
+      return { topics: radar.top.today.slice(0, 5).map((t) => ({ title: t.title, why: t.why, angle: t.angle, source: t.source })), sources: radar.top.today.map((t) => t.source).filter(Boolean) };
+    }
+  } catch { /* no plan or radar yet: search now */ }
   const { text, sources } = await gemini(`${BRAND}
 Today is ${date}. You are the trend analyst. Search the web for what is trending in the last 48 hours that fits these lanes, especially in India:
 new AI tools and model releases, AI for creators and small shops, automation, festivals or big events today (if any) that a builder can relate to.

@@ -1,4 +1,9 @@
-# @krishilbuilds daily reel team: setup (about 20 minutes, once)
+# @krishilbuilds Studio: setup (about 20 minutes, once)
+
+Dashboard: **ovrix.in/studio** (radar, 7-day calendar, reels, what is posted).
+- **Radar** (every 6 hours, `studio-radar.yml`): searches the web for what is rising in your lanes and scores heat and fit; keeps 45 days so you see today, this week and this month.
+- **Planner** (every morning): fills the next 7 days from the radar. Lock a day by setting `"locked": true` on it in `studio/data/calendar.json`.
+
 
 Every morning at 8:30 IST:
 1. **Trend analyst** searches the web for today's AI and creator trends in India.

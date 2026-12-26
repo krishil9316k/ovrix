@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio · @krishilbuilds content team</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<style>
+/* Studio: Krishil's own content team at a glance. Violet-to-teal, the @krishilbuilds colours. */
+:root{color-scheme:dark;--bg:#0a0a0c;--pan:#111116;--raised:#18181f;--line:#24242d;--line2:#33333f;--ink:#efeff4;--mut:#9a9aab;--dim:#6f6f80;
+  --v:#a78bfa;--t:#2dd4bf;--hot:#f59e0b;--bad:#f87171;--ok:#34d399;--f:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip;background:radial-gradient(70% 40% at 80% -10%,#7c3aed22,#0000),radial-gradient(50% 30% at 0% 0%,#14b8a61a,#0000),var(--bg)}
+a{color:inherit}:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.wrap{width:min(1240px,100% - 32px);margin:0 auto}
+header{display:flex;align-items:center;gap:14px;padding:20px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--v),var(--t));display:grid;place-items:center;font-style:normal;color:#0a0a0c;font-weight:700}
+.brand small{font:400 12px var(--mono);color:var(--mut)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--raised);text-decoration:none;font-weight:500;font-size:13.5px;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}.btn.pri{background:var(--ink);color:#0a0a0c;border-color:var(--ink)}
+h1{margin:26px 0 6px;font:600 clamp(30px,4.4vw,48px)/1.05 var(--f);letter-spacing:-.03em;text-wrap:balance}
+h1 span{background:linear-gradient(90deg,var(--v),var(--t));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;color:var(--mut);max-width:62ch}
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:26px 0 8px}
+.pipe div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--pan);display:grid;gap:4px}
+.pipe b{font-size:13.5px;font-weight:600}.pipe span{font:400 11.5px var(--mono);color:var(--mut)}
+.pipe em{font-style:normal;font:500 11px var(--mono);display:flex;align-items:center;gap:6px}
+.pipe em::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pipe em.ok::before{background:var(--ok)}.pipe em.wait::before{background:var(--hot)}.pipe em.off::before{background:var(--bad)}
+section{margin-top:38px}
+h2{margin:0;font:600 22px/1.2 var(--f);letter-spacing:-.02em}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sh p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+.tabs{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+.tabs button{height:32px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--mut);font:500 13px var(--f);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.radar{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:28px minmax(0,1fr) 120px;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--pan)}
+.tr .n{font:500 13px var(--mono);color:var(--dim);padding-top:2px}
+.tr h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tr p{margin:3px 0 0;font-size:13px;color:var(--mut)}
+.tr .ang{color:var(--ink);opacity:.86}
+.tr .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font:400 11.5px var(--mono);color:var(--mut)}
+.chip{border:1px solid var(--line2);border-radius:99px;padding:2px 8px}
+.bars{display:grid;gap:6px;font:400 11px var(--mono);color:var(--mut)}
+.bars i{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:3px}
+.bars i b{display:block;height:100%;background:linear-gradient(90deg,var(--hot),#ef4444)}
+.bars i.f b{background:linear-gradient(90deg,var(--v),var(--t))}
+.cal{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--pan)}
+.day.today{border-color:var(--v);box-shadow:0 0 0 1px var(--v)}
+.day .d{font:500 12px var(--mono);color:var(--mut);line-height:1.35}.day .d b{display:block;font:600 20px var(--f);color:var(--ink)}
+.day h3{margin:0;font-size:14.5px;font-weight:600}.day p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.kind{display:inline-flex;font:500 11px var(--mono);border-radius:99px;padding:2px 8px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.kind.trend{background:#f59e0b1f;color:#fbbf24}.kind.build{background:#a78bfa24;color:var(--v)}.kind.library{background:#2dd4bf1f;color:var(--t)}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.reel{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:16px;display:grid;gap:8px;align-content:start}
+.reel .top{display:flex;justify-content:space-between;gap:8px;font:400 12px var(--mono);color:var(--mut)}
+.reel h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.reel details{font-size:13px;color:var(--mut)}.reel summary{cursor:pointer;color:var(--ink)}
+.reel pre{white-space:pre-wrap;font:400 12.5px/1.55 var(--f);margin:8px 0 0}
+.st{display:flex;gap:8px;flex-wrap:wrap;font:400 11.5px var(--mono)}
+.st span{border-radius:99px;padding:2px 8px;border:1px solid var(--line2);color:var(--mut)}
+.st .posted{border-color:#34d39966;color:var(--ok)}.st .error{border-color:#f8717166;color:var(--bad)}
+.empty{padding:22px;border:1px dashed var(--line2);border-radius:12px;color:var(--mut);font-size:13.5px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--pan)}
+.how b{display:block;margin-bottom:4px}.how p{margin:0;font-size:13.5px;color:var(--mut)}
+footer{margin:56px 0 30px;color:var(--dim);font-size:13px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}.reels,.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.tr{grid-template-columns:22px minmax(0,1fr)}.tr .bars{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><i>K</i><div>Studio<br><small>@krishilbuilds content team</small></div></div>
+  <span class="sp"></span>
+  <a class="btn" href="https://github.com/krishil9316k/ovrix/actions/workflows/studio-radar.yml" target="_blank" rel="noopener">Scan trends now</a>
+  <a class="btn pri" href="https://github.com/krishil9316k/ovrix/actions/workflows/daily-reel.yml" target="_blank" rel="noopener">Make today's reel</a>
+</header>
+
+<h1>My agents run my <span>content</span>.</h1>
+<p class="lead" id="lead">A radar reads the internet every six hours, a planner keeps the next seven days ready, a writer and an editor make each reel, and nothing posts until I approve it. Built by me, all of it.</p>
+
+<div class="pipe" id="pipe"></div>
+
+<section>
+  <div class="grid">
+    <div>
+      <div class="sh"><div><h2>Trend radar</h2><p id="radarNote">What is rising in my lanes.</p></div>
+        <div class="tabs" id="tabs" role="group" aria-label="Time range"><button aria-pressed="true" data-w="today">Today</button><button aria-pressed="false" data-w="week">This week</button><button aria-pressed="false" data-w="month">This month</button></div></div>
+      <div class="radar" id="radar"></div>
+    </div>
+    <div>
+      <div class="sh"><div><h2>Next 7 days</h2><p id="calNote">The planner's calendar.</p></div></div>
+      <div class="cal" id="cal"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><div><h2>Reels</h2><p>Drafts the team made, and where they were posted.</p></div><a class="btn" href="https://github.com/krishil9316k/ovrix/actions" target="_blank" rel="noopener">Approve waiting reels</a></div>
+  <div class="reels" id="reels"></div>
+</section>
+
+<section>
+  <div class="sh"><div><h2>How the team works</h2></div></div>
+  <div class="how">
+    <div><b>Every 6 hours</b><p>The radar searches the web for what is rising in AI tools, AI news, creators, small business, automation, Indian tech and upcoming festivals, and scores each trend for heat and fit.</p></div>
+    <div><b>Every morning</b><p>The planner fills the next seven days: trends on most days, a build story on Sunday, and one of my old videos on Tuesday, Thursday and Saturday. Days I lock stay as they are.</p></div>
+    <div><b>8:30 AM</b><p>The writer writes today's reel, the editor checks every claim, the producer renders it. I get a notification, watch it, tap Approve, and it posts to Instagram and YouTube.</p></div>
+  </div>
+</section>
+
+<footer>Studio by Krishil · part of <a href="/">Ovrix</a> · data updates when the team runs</footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const ago=iso=>{if(!iso)return'never';const m=Math.round((Date.now()-Date.parse(iso))/60000);return m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} d ago`};
+const today=new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);
+let RADAR=null;
+
+function pipe(radar,cal,queue){
+  const fresh=radar&&Date.now()-Date.parse(radar.updated)<8*3600e3, last=queue?.items?.[0];
+  const steps=[
+    ['Radar',radar?`scanned ${ago(radar.updated)}`:'waiting for keys',radar?(fresh?'ok':'wait'):'off'],
+    ['Planner',cal?`${cal.days.filter(d=>d.topic).length} of 7 days planned`:'not run yet',cal?'ok':'wait'],
+    ['Writer','8:30 AM daily',radar?'ok':'wait'],
+    ['Editor','checks every claim',radar?'ok':'wait'],
+    ['Producer',last?`last reel ${last.date.slice(5)}`:'renders 1080×1920',last?'ok':'wait'],
+    ['You approve','GitHub app tap','ok'],
+    ['Posting',last&&last.instagram==='posted'?'live on Instagram':'needs Instagram keys',last&&last.instagram==='posted'?'ok':'off']];
+  $('#pipe').innerHTML=steps.map(([b,s,c])=>`<div><b>${b}</b><span>${esc(s)}</span><em class="${c}">${c==='ok'?'running':c==='wait'?'waiting':'off'}</em></div>`).join('')}
+
+function radarList(w){
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));
+  const list=RADAR?.top?.[w]||[];
+  if(!list.length){$('#radar').innerHTML=`<div class="empty">${RADAR?'Nothing in this window yet.':'The radar starts as soon as the Gemini key is added in GitHub. Then it scans every 6 hours and this list fills itself.'}</div>`;return}
+  $('#radar').innerHTML=list.slice(0,10).map((t,i)=>`<article class="tr"><span class="n">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(t.title)}</h3><p>${esc(t.why)}</p><p class="ang">Reel idea: ${esc(t.angle)}</p>
+    <div class="meta"><span class="chip">${esc(t.lane)}</span>${t.seen>1?`<span>seen ${t.seen}×</span>`:''}${t.source?`<a href="${esc(t.source)}" target="_blank" rel="noopener">source</a>`:''}</div></div>
+    <div class="bars"><span>Heat ${t.heat}/10<i><b style="width:${t.heat*10}%"></b></i></span><span>Fit ${t.fit}/10<i class="f"><b style="width:${t.fit*10}%"></b></i></span></div></article>`).join('')}
+const $$=s=>[...document.querySelectorAll(s)];
+
+function calendar(cal){
+  if(!cal){$('#cal').innerHTML='<div class="empty">The planner fills this every morning.</div>';return}
+  $('#calNote').textContent=`Updated ${ago(cal.updated)}.`;
+  $('#cal').innerHTML=cal.days.map(d=>{const dt=new Date(d.date+'T12:00:00Z');return`<div class="day${d.date===today?' today':''}"><div class="d"><b>${dt.getUTCDate()}</b>${dt.toLocaleDateString('en-IN',{weekday:'short',month:'short',timeZone:'UTC'})}</div>
+    <div><span class="kind ${d.kind}">${d.kind==='build'?'Build story':d.kind==='library'?'Old video':'Trend'}</span>${d.locked?' <span class="kind" style="color:var(--mut)">locked</span>':''}<h3>${esc(d.topic||'Picked on the day from the radar')}</h3>${d.hook?`<p>Hook: “${esc(d.hook)}”</p>`:''}${d.angle?`<p>${esc(d.angle)}</p>`:''}</div></div>`}).join('')}
+
+function reels(q){
+  const it=q?.items||[];
+  if(!it.length){$('#reels').innerHTML='<div class="empty">No reels yet.</div>';return}
+  $('#reels').innerHTML=it.slice(0,9).map(r=>`<article class="reel"><div class="top"><span>${esc(r.date)}</span><span>${r.kind==='library'?'Old video':'New reel'}${r.score?` · editor ${r.score}/10`:''}</span></div>
+    <h3>${esc(r.hook||r.topic)}</h3>${r.topic?`<p style="margin:0;color:var(--mut);font-size:13px">${esc(r.topic)}</p>`:''}
+    <div class="st"><span class="${r.instagram}">Instagram: ${esc(r.instagram)}</span><span class="${/^https/.test(r.youtube)?'posted':r.youtube}">${/^https/.test(r.youtube)?`<a href="${esc(r.youtube)}" target="_blank" rel="noopener">YouTube: posted</a>`:`YouTube: ${esc(r.youtube)}`}</span></div>
+    ${r.caption?`<details><summary>Caption</summary><pre>${esc(r.caption)}</pre></details>`:''}</article>`).join('')}
+
+(async()=>{
+  const [radar,cal,queue]=await Promise.all([get('/studio/data/radar.json'),get('/studio/data/calendar.json'),get('/studio/data/queue.json')]);
+  RADAR=radar;pipe(radar,cal,queue);radarList('today');calendar(cal);reels(queue);
+  if(radar)$('#radarNote').textContent=`Last scan ${ago(radar.updated)} · ${radar.scans.length} scans kept.`;
+  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)radarList(b.dataset.w)};
+})();
+}
+</script>
+</body>
+</html>

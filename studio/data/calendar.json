@@ -1,0 +1,12 @@
+{
+ "updated": "2026-12-26T05:00:00.000Z",
+ "days": [
+  {"date": "2026-12-26", "kind": "build", "topic": "My AI team writes my reels", "angle": "Show the analyst, writer, editor and approval step", "hook": "I stopped planning my reels.", "why": "Day 2 of the restart", "locked": true},
+  {"date": "2026-12-27", "kind": "build", "topic": "Kathaa launch", "angle": "Real screens, real stack, real cost, comment KATHAA", "hook": "A voiceover in. A full YouTube video out.", "why": "Day 3: launch the product", "locked": true},
+  {"date": "2026-12-28", "kind": "trend", "topic": "", "angle": "", "hook": "", "why": "The radar picks once your keys are in"},
+  {"date": "2026-12-29", "kind": "library", "topic": "An old video from your library", "angle": "The Library agent picks the oldest one you have not posted", "hook": "", "why": "Library day"},
+  {"date": "2026-12-30", "kind": "trend", "topic": "", "angle": "", "hook": "", "why": "The radar picks once your keys are in"},
+  {"date": "2026-12-31", "kind": "library", "topic": "An old video from your library", "angle": "The Library agent picks the oldest one you have not posted", "hook": "", "why": "Library day"},
+  {"date": "2027-01-01", "kind": "build", "topic": "What I built in 2026", "angle": "Year recap: Ovrix, Kaapo, Kathaa, agents, shop autopilot", "hook": "18 years old. This is my 2026.", "why": "New Year's Day", "locked": true}
+ ]
+}
