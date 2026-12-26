@@ -1,0 +1,18 @@
+{
+  "tone": "violet",
+  "slides": [
+    {"kind": "hook", "small": "DAY 2", "line1": "I stopped planning my reels.", "line2": "My AI team does it."},
+    {"kind": "point", "num": "01 · ANALYST", "title": "Finds today's trend", "sub": "Every morning it searches what is new in AI for Indian creators."},
+    {"kind": "point", "num": "02 · WRITER", "title": "Writes the reel", "sub": "Hook, slides and caption in my voice. Simple words, no hype."},
+    {"kind": "point", "num": "03 · EDITOR", "title": "Checks every claim", "sub": "If it is not true or not clear, it gets rewritten."},
+    {"kind": "list", "title": "Then it", "items": ["Renders the video", "Sends it to my phone", "Posts after I tap Approve"]},
+    {"kind": "end", "line1": "Day 2.", "line2": "Built by me. Run by my agents.", "cta": "Comment TEAM", "handle": "@krishilbuilds"}
+  ],
+  "caption": "I stopped planning my reels. My AI team does it now.\nAn analyst finds the trend, a writer writes the reel, an editor checks every claim.\nIt renders the video and waits for one tap from me before it posts.\nDay 2 of building in public.\nComment TEAM and I'll show you how it works.",
+  "hashtags": ["buildinpublic", "aiagents", "automation", "contentcreation", "aitools", "indiancreators", "krishilbuilds", "ovrix"],
+  "title": "My AI team writes my reels now",
+  "keyword": "TEAM",
+  "score": 8,
+  "date": "2026-12-26",
+  "topic": {"title": "My daily content team", "why": "chosen by Krishil", "angle": "show the system I built"}
+}

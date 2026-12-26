@@ -1,0 +1,34 @@
+# @krishilbuilds daily reel team: setup (about 20 minutes, once)
+
+Every morning at 8:30 IST:
+1. **Trend analyst** searches the web for today's AI and creator trends in India.
+2. **Writer** turns the best one into a 5-6 slide reel, caption and hashtags in your voice.
+3. **Editor** checks every claim against your real builds and fixes hype, length and clarity.
+4. **Producer** renders the 1080x1920 reel and cover.
+5. You get a **Review deployments** notification in the GitHub app. Open the run, download the preview, tap **Approve**.
+6. **Publisher** posts it as an Instagram Reel and a YouTube Short.
+
+Nothing posts without your tap. To go fully automatic later, set the repo variable `AUTO_PUBLISH` to `true`.
+Want your own topic one day? GitHub > Actions > Daily reel > Run workflow > type the topic.
+
+## 1. Approval step
+GitHub repo > Settings > Environments > New environment `social` > Required reviewers: add yourself > Save.
+(Also create an empty environment `social-auto` with no reviewers, for when you switch AUTO_PUBLISH on.)
+Install the GitHub app on your phone and turn on notifications for Actions.
+
+## 2. Secrets (Settings > Secrets and variables > Actions)
+| Secret | Where it comes from |
+|---|---|
+| `GEMINI_API_KEY` | Same key as Kaapo (Google AI Studio) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Supabase project "ovrix" > Settings > API (the secret key). Used only to host the video so Instagram can fetch it |
+| `IG_USER_ID`, `IG_ACCESS_TOKEN` | Instagram must be a Professional (Creator) account. Meta for Developers > create app > Instagram API with Instagram Login > add @krishilbuilds > generate a long-lived token with `instagram_business_content_publish` |
+| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | Google Cloud > enable YouTube Data API v3 > OAuth client (Desktop) > get a refresh token for scope `youtube.upload` on the @krishilbuilds channel |
+
+Variable (not secret): `IG_GRAPH_HOST` = `graph.instagram.com` (Instagram Login) or `graph.facebook.com` (if you connect through a Facebook Page).
+
+Each platform is skipped until its keys are set, so you can start with Instagram only.
+
+## 3. Things to know
+- Instagram tokens last 60 days. Refresh before they expire (Claude can add a monthly refresh job).
+- Reels are posted silent. Instagram does not let apps add its music library; add a trending audio by hand on days you want it.
+- Drafts and posted reels are saved in `content/queue/<date>/` in the repo, so you always have a record.

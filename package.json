@@ -4,8 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Ovrix website with Kaapo (chat-to-edit reel editor) and the Ovrix service agents",
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node ops/test/security.js && node ops/test/vercel.js && node ops/test/agents.js && node ops/test/dryrun.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node ops/test/security.js && node ops/test/vercel.js && node ops/test/agents.js && node ops/test/dryrun.js && node content/test.mjs",
+    "reel:draft": "node content/brain.mjs",
+    "reel:render": "node content/render.mjs",
+    "reel:publish": "node content/publish.mjs"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
     "@vercel/functions": "^3.1.0"

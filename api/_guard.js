@@ -72,4 +72,6 @@ export async function guard(req, res, { bucket, perIp, windowSec, perDay }, deps
 export const LIMITS = {
   ai:         { bucket: 'ai', perIp: 40,  windowSec: 600, perDay: 1500 },
   transcribe: { bucket: 'tr', perIp: 120, windowSec: 600, perDay: 3000 },
+  // scene art costs real money per picture: keep both caps tight
+  image:      { bucket: 'img', perIp: 80, windowSec: 3600, perDay: 800 },
 };

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>@krishilbuilds reel template</title><style>
+@font-face{font-family:G;src:url(fonts/geist.woff2)}@font-face{font-family:M;src:url(fonts/mono.woff2)}
+@font-face{font-family:S;src:url(fonts/serif.woff2)}@font-face{font-family:SI;src:url(fonts/serif-i.woff2)}
+body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+/* One reel = one script (see content/brain.mjs). Every slide of a reel shares one colour tone.
+   window.SCRIPT = { tone, slides:[{kind:'hook'|'point'|'list'|'end', ...}] }
+   frame(t) draws time t deterministically, so the renderer can step frames faster than real time. */
+const W=1080,H=1920,c=document.getElementById('c'),g=c.getContext('2d');
+const TONES={
+  violet:{a:'#0d0820',b:'#2a1660',c:'#3f1f86',acc:'#c9b6ff',hi:'#d7ff5a'},
+  teal:{a:'#031414',b:'#073b3a',c:'#0b5b57',acc:'#7cf5c8',hi:'#ffffff'},
+  ember:{a:'#160604',b:'#4a1408',c:'#7a2410',acc:'#ffb86b',hi:'#ffe08a'},
+  blue:{a:'#040a1a',b:'#0b2350',c:'#123a85',acc:'#8bb8ff',hi:'#ffffff'},
+  festive:{a:'#14040a',b:'#3d0b14',c:'#5a1420',acc:'#ffd27a',hi:'#ffd27a'},
+  mono:{a:'#08090b',b:'#16181d',c:'#22252c',acc:'#eceef3',hi:'#8b9cff'}};
+const S=window.SCRIPT||{tone:'violet',slides:[{kind:'hook',small:'DAY 1',line1:'Your hook',line2:'goes here.'}]};
+const T=TONES[S.tone]||TONES.violet,SLIDE=S.slideSec||3.2;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),E=x=>1-Math.pow(1-clamp(x,0,1),3),seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+window.DURATION=S.slides.length*SLIDE;
+window.ready=Promise.all(['G','M','S','SI'].map(f=>document.fonts.load(`80px ${f}`)));
+const P=Array.from({length:120},(_,i)=>{const f=x=>{const r=Math.sin(x)*43758.5453;return r-Math.floor(r)};return{x:f(i*12.99)*W,y:f(i*78.23)*H,z:.3+f(i*3.7)*.7,ph:i}});
+function bg(t){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,T.a);gr.addColorStop(.6,T.b);gr.addColorStop(1,T.c);g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const x=W/2+Math.sin(t*.3)*160,gl=g.createRadialGradient(x,H*.4,40,x,H*.4,950);gl.addColorStop(0,T.acc+'33');gl.addColorStop(1,T.acc+'00');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  for(const p of P){const y=(p.y-t*40*p.z+H)%H;g.globalAlpha=.08+.25*p.z;g.fillStyle=T.acc;g.beginPath();g.arc(p.x+Math.sin(t+p.ph)*10,y,1+2.4*p.z,0,7);g.fill()}g.globalAlpha=1}
+function setLS(v){if('letterSpacing'in g)g.letterSpacing=v+'px'}
+function wrapLines(s,font,max){g.font=font;const ws=String(s||'').split(/\s+/),L=[];let cur='';for(const w of ws){const n=cur?cur+' '+w:w;if(g.measureText(n).width>max&&cur){L.push(cur);cur=w}else cur=n}if(cur)L.push(cur);return L}
+function text(s,y,font,col,a,lh,max=W*.86){const L=wrapLines(s,font,max);g.globalAlpha=a;g.fillStyle=col;g.textAlign='center';L.forEach((l,k)=>g.fillText(l,W/2,y+k*lh));g.globalAlpha=1;return y+L.length*lh}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function pill(s,y,a){g.font='500 30px M';setLS(6);const w=g.measureText(s).width+56;g.globalAlpha=a;g.strokeStyle=T.acc+'99';g.lineWidth=2;rr(W/2-w/2,y-44,w,64,32);g.stroke();g.fillStyle=T.acc;g.textAlign='center';g.fillText(s,W/2+3,y);setLS(0);g.globalAlpha=1}
+function slide(s,lt,k){const o=1-seg(lt,SLIDE-.28,SLIDE),r=(d,dur=.5)=>E(seg(lt,d,d+dur)),dy=d=>(1-r(d))*44;
+  if(s.kind==='hook'){if(s.small)pill(s.small.toUpperCase(),300,r(.05)*o);
+    let y=text(s.line1,H*.40+dy(.2),'400 118px SI','#fff',r(.2)*o,128);text(s.line2,y+40+dy(.9),'700 124px G',T.hi,r(.9)*o,132)}
+  else if(s.kind==='point'){g.font='500 34px M';setLS(6);g.globalAlpha=r(.05)*o;g.fillStyle=T.acc;g.textAlign='center';g.fillText(String(s.num||'').toUpperCase(),W/2,H*.34);setLS(0);g.globalAlpha=1;
+    let y=text(s.title,H*.42+dy(.15),'700 104px G','#fff',r(.15)*o,112);text(s.sub,y+30+dy(.6),'500 54px G','rgba(255,255,255,.78)',r(.6)*o,70,W*.8)}
+  else if(s.kind==='list'){let y=text(s.title,H*.28+dy(.1),'400 92px SI','#fff',r(.1)*o,100)+40;
+    (s.items||[]).slice(0,5).forEach((it,i)=>{const q=r(.45+i*.2,.4);if(q<=0)return;g.font='600 50px G';const w=Math.min(W*.9,g.measureText(it).width+96),yy=y+i*140+(1-q)*36;g.globalAlpha=q*o;rr(W/2-w/2,yy,w,104,52);g.fillStyle=i===(s.items.length-1)?T.acc:'rgba(255,255,255,.08)';g.fill();g.strokeStyle=T.acc+'77';g.lineWidth=2;g.stroke();g.fillStyle=i===(s.items.length-1)?T.a:'#fff';g.textAlign='center';g.fillText(it,W/2,yy+68);g.globalAlpha=1})}
+  else if(s.kind==='end'){let y=text(s.line1,H*.36+dy(.15),'400 150px SI','#fff',r(.15)*o,150);y=text(s.line2,y+10+dy(.5),'600 60px G',T.hi,r(.5)*o,72);
+    if(s.cta)pill(s.cta.toUpperCase(),y+120+dy(.9),r(.9)*o);text(s.handle||'@krishilbuilds',H*.86+dy(1.2),'500 36px M','rgba(255,255,255,.6)',r(1.2)*o,44)}}
+function frame(t){bg(t);const k=Math.min(S.slides.length-1,Math.floor(t/SLIDE));slide(S.slides[k],t-k*SLIDE,k);
+  const v=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=v;g.fillRect(0,0,W,H);
+  // progress line keeps people watching to the end
+  g.fillStyle=T.acc;g.globalAlpha=.85;g.fillRect(0,H-10,W*t/window.DURATION,10);g.globalAlpha=1}
+window.frame=frame;
+</script></body></html>

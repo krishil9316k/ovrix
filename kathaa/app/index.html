@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kathaa by Ovrix — turn a voiceover into a full YouTube video</title>
+<meta name="description" content="Upload a voiceover in any of 12 languages. Kathaa plans the chapters and scenes, shows you the cost first, makes the pictures, burns in captions and exports an MP4 with chapters, SRT and a thumbnail.">
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&family=Baloo+2:wght@700;800&family=Baloo+Bhai+2:wght@700;800&family=Baloo+Da+2:wght@700;800&family=Baloo+Thambi+2:wght@700;800&family=Baloo+Tammudu+2:wght@700;800&family=Baloo+Tamma+2:wght@700;800&family=Baloo+Chettan+2:wght@700;800&family=Baloo+Paaji+2:wght@700;800&family=Baloo+Bhaina+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Kathaa: a dark storytelling workspace (Ovrix family, saffron accent).
+   Preview on the left, the current step on the right, every scene in a strip underneath. */
+:root{color-scheme:dark;
+  --bg:#0a0b0e;--stage:#07080a;--pan:#101217;--raised:#171a21;--line:#22252e;--line2:#313642;
+  --ink:#eceef3;--mut:#8a90a0;--dim:#80869a;
+  --k:#f2b24a;--k-d:#3a2a10;--k-ink:#0a0b0e;--ok:#6fc3b8;--warn:#e8b86b;--bad:#ef8a8a;
+  --f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace;--r:8px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f);overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+::selection{background:var(--k-d)}
+::placeholder{color:#8a90a0;opacity:1}
+p,li{text-wrap:pretty}
+header{display:flex;align-items:center;gap:10px;padding:0 14px;height:54px;border-bottom:1px solid var(--line)}
+.logo{flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:600 16px/1 var(--f);letter-spacing:-.01em}
+.logo small{font:400 11px/1 var(--mono);color:var(--mut);letter-spacing:.04em;text-transform:uppercase;padding-left:10px;border-left:1px solid var(--line2)}
+.beta{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--k);border:1px solid var(--k-d);border-radius:99px;padding:4px 7px}
+.steps{display:flex;gap:2px;margin-left:10px;padding:3px;border:1px solid var(--line);border-radius:10px}
+.steps button{height:30px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--mut);cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px}
+.steps button i{font:500 11px/1 var(--mono);font-style:normal;color:var(--dim)}
+.steps button:hover:not(:disabled){color:var(--ink)}
+.steps button[aria-current=step]{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.steps button[aria-current=step] i{color:var(--k)}
+.steps button:disabled{opacity:.4;cursor:not-allowed}
+.sp{flex:1}
+.saved{font:400 12px var(--mono);color:var(--mut)}
+.btn{height:34px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line2);background:var(--raised);cursor:pointer;font-weight:500;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:border-color .15s,background .15s;text-decoration:none}
+.btn:hover:not(:disabled){border-color:var(--dim);background:#1d212a}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--k-ink)}
+.btn.pri:hover:not(:disabled){background:#fff}
+.btn.big{height:42px;font-size:14px;width:100%}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:0}
+.stage{position:relative;background:var(--stage);background-image:radial-gradient(circle at 1px 1px,#1a1d24 1px,transparent 0);background-size:22px 22px;display:flex;flex-direction:column;min-height:0;padding:18px 18px 12px;gap:10px}
+.view{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;max-width:100%;max-height:100%;border-radius:6px;background:#000;box-shadow:0 0 0 1px #ffffff14,0 30px 80px #000c}
+.ctl{display:flex;align-items:center;gap:12px}
+.play{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--k-ink);cursor:pointer;display:grid;place-items:center}
+.play:disabled{opacity:.35;cursor:not-allowed}
+.play svg{width:14px;height:14px}
+.time{font:400 12px var(--mono);white-space:nowrap;color:var(--mut);min-width:100px}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:20px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:var(--line2)}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);margin-top:-5px;border:0}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
+.panel{background:var(--pan);border-left:1px solid var(--line);overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.pane{display:none;flex-direction:column;gap:16px;padding:18px}
+.pane.on{display:flex}
+h2{margin:0;font:600 20px/1.2 var(--f);letter-spacing:-.015em;text-wrap:balance}
+h3{margin:4px 0 0;font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.lead{margin:-8px 0 0;color:var(--mut);font-size:13.5px}
+.note{font-size:12px;color:var(--mut);margin:0;line-height:1.5}
+.row{display:grid;gap:6px}
+.row>label,.lab{font-size:12px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+select,.in,textarea{width:100%;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg);font-size:13.5px}
+select{height:36px;padding:0 10px}
+.in{height:36px;padding:0 12px}
+textarea{padding:9px 12px;resize:vertical;min-height:70px;line-height:1.5}
+select:focus,.in:focus,textarea:focus{border-color:var(--k);outline:none}
+.drop{display:grid;place-items:center;gap:8px;text-align:center;padding:28px 18px;border:1px dashed var(--line2);border-radius:12px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--k);background:#15110a}
+.drop b{font-size:15px;font-weight:600}
+.drop span{font-size:12.5px;color:var(--mut)}
+.drop svg{color:var(--k)}
+.seg{display:flex;gap:4px;padding:3px;border:1px solid var(--line2);border-radius:9px;background:var(--bg)}
+.seg button{flex:1;height:30px;border:0;border-radius:6px;background:none;color:var(--mut);cursor:pointer;font-size:13px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--k);width:0;transition:width .3s}
+.status{font-size:12.5px;color:var(--mut);min-height:18px}
+.status.bad{color:var(--bad)}
+.card{border:1px solid var(--line2);border-radius:12px;background:var(--bg);padding:14px;display:grid;gap:12px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum div{padding:10px;border-radius:9px;background:var(--raised);border:1px solid var(--line)}
+.sum b{display:block;font:600 20px/1.1 var(--f);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sum span{font-size:11.5px;color:var(--mut)}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.looks button{display:grid;gap:6px;padding:6px;border-radius:9px;border:1px solid var(--line);background:var(--raised);cursor:pointer;text-align:left;font-size:11.5px;color:var(--mut);line-height:1.25}
+.looks button i{display:block;aspect-ratio:4/3;border-radius:5px}
+.looks button[aria-pressed=true]{border-color:var(--k);color:var(--ink);box-shadow:0 0 0 1px var(--k)}
+.src{display:grid;gap:6px}
+.src label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--raised)}
+.src label:has(input:checked){border-color:var(--k);background:#1f1709}
+.src input{accent-color:var(--k);margin:3px 0 0}
+.src b{display:block;font-size:13.5px;font-weight:600}
+.src span{font-size:12px;color:var(--mut)}
+.chap{display:grid;gap:4px;max-height:180px;overflow:auto}
+.chap div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center}
+.chap .in{height:32px;font-size:13px}
+.tm{font:400 11.5px var(--mono);color:var(--mut);white-space:nowrap}
+.cast{display:grid;gap:8px}
+.who{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.who img,.who .ph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--raised);border:1px solid var(--line)}
+.who .in{height:32px;font-size:13px;margin-bottom:4px}
+.who textarea{min-height:48px;font-size:12.5px}
+.sel{display:grid;gap:10px}
+.sel img{width:100%;border-radius:9px;background:#000;border:1px solid var(--line)}
+.sel q{display:block;font-size:13.5px;quotes:none;color:var(--ink);padding:10px 12px;border-left:2px solid var(--k);background:var(--raised);border-radius:0 8px 8px 0}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.credit{font-size:11.5px;color:var(--mut);overflow-wrap:anywhere}
+.credit a{color:var(--mut)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px;font:400 12px/1.6 var(--mono);color:#b9bfd0;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:260px;overflow:auto}
+.dock{border-top:1px solid var(--line);background:var(--pan);padding:10px 14px 12px;display:grid;gap:8px}
+.dhead{display:flex;justify-content:space-between;gap:12px;font:400 11.5px var(--mono);color:var(--mut)}
+.dhead b{color:var(--ink);font-weight:500}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;min-height:96px}
+.strip .ch{flex:none;align-self:stretch;display:flex;align-items:flex-end;padding:0 2px 4px;writing-mode:vertical-rl;transform:rotate(180deg);font:500 11px var(--mono);color:var(--k);letter-spacing:.06em;border-left:1px solid var(--k-d)}
+.sc{flex:none;width:132px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:0;overflow:hidden;text-align:left;position:relative}
+.sc.v{width:64px}
+.sc img,.sc .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#12141a}
+.sc.v img,.sc.v .ph{aspect-ratio:9/16}
+.sc span{display:block;padding:4px 6px;font:400 11px var(--mono);color:var(--mut)}
+.sc[aria-current=true]{border-color:var(--k);box-shadow:0 0 0 1px var(--k)}
+.sc .st{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.sc .st.ok{background:var(--ok)}.sc .st.busy{background:var(--warn);animation:pulse 1s infinite}.sc .st.bad{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+.empty{display:grid;place-items:center;width:100%;font-size:12.5px;color:var(--dim)}
+.modal{position:fixed;inset:0;background:#000c;backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:9}
+.mbox{background:var(--pan);border:1px solid var(--line2);border-radius:14px;padding:20px;max-width:480px;width:100%;display:grid;gap:12px}
+.mbox h3{font:600 18px/1.2 var(--f);letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+.mbox video{width:100%;max-height:56vh;border-radius:8px;background:#000}
+@media(max-width:1000px){
+  body{height:auto;display:flex;flex-direction:column}
+  .work{display:contents}
+  header{order:0;flex-wrap:wrap;height:auto;padding:10px 12px}.stage{order:1}.dock{order:2}.panel{order:3}
+  .steps{order:5;width:100%;margin:0}.steps button{flex:1;padding:0 6px}
+  .view{flex:none;height:52vh}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){.logo small,.saved{display:none}.steps button span{display:none}.looks{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/kathaa" title="About Kathaa"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8h10M7 12h7M7 16h9" stroke="#f2b24a" stroke-width="2.2" stroke-linecap="round"/></svg>Kathaa<small>by Ovrix</small></a>
+  <span class="beta">Beta</span>
+  <nav class="steps" aria-label="Steps">
+    <button data-step="0" aria-current="step"><i>01</i><span>Voice</span></button>
+    <button data-step="1" disabled><i>02</i><span>Plan</span></button>
+    <button data-step="2" disabled><i>03</i><span>Scenes</span></button>
+    <button data-step="3" disabled><i>04</i><span>Export</span></button>
+  </nav>
+  <span class="sp"></span>
+  <span class="saved" id="saved" aria-live="polite"></span>
+  <button class="btn" id="newp" title="Start a new video">New</button>
+</header>
+
+<main class="work">
+  <section class="stage">
+    <div class="view"><canvas id="cv" width="1280" height="720" aria-label="Video preview"></canvas></div>
+    <div class="ctl">
+      <button class="play" id="play" aria-label="Play" disabled><svg viewBox="0 0 20 20" id="pico"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
+      <span class="time" id="time">0:00 / 0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek" disabled>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <!-- 1. voice -->
+    <section class="pane on" id="p0">
+      <h2>Your voiceover becomes a full video</h2>
+      <p class="lead">Kathaa reads it, plans chapters and scenes, and shows you the cost before anything is made. Reading and planning are free.</p>
+      <label class="drop" id="drop" tabindex="0">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 15v3a3 3 0 003 3h10a3 3 0 003-3v-3"/></svg>
+        <b id="dropt">Drop your voiceover here</b>
+        <span id="drops">MP3, WAV, M4A or a video. Up to 30 minutes.</span>
+        <input type="file" id="vfile" accept="audio/*,video/*" hidden>
+      </label>
+      <div class="two">
+        <div class="row"><label for="lang">Language</label>
+          <select id="lang">
+            <option value="">Detect for me</option><option value="hi">Hindi</option><option value="gu">Gujarati</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="ml">Malayalam</option><option value="pa">Punjabi</option><option value="or">Odia</option><option value="hinglish">Hinglish</option><option value="en">English</option>
+          </select></div>
+        <div class="row"><label for="pace">Scene pace</label>
+          <select id="pace"><option value="slow">Calm (8 s scenes)</option><option value="medium" selected>Normal (5 s scenes)</option><option value="fast">Fast (3 s scenes)</option></select></div>
+      </div>
+      <div class="row"><span class="lab">Video shape</span>
+        <div class="seg" id="aspect"><button aria-pressed="true" data-v="16:9">16:9 YouTube</button><button aria-pressed="false" data-v="9:16">9:16 Shorts</button></div></div>
+      <div class="row"><label for="script">Your script (optional)</label>
+        <textarea id="script" placeholder="Paste the exact words you read. Captions then use your spelling instead of the AI's."></textarea></div>
+      <button class="btn pri big" id="read" disabled>Read my voiceover</button>
+      <div class="bar" hidden id="rbar"><i></i></div>
+      <p class="status" id="rstat" aria-live="polite"></p>
+    </section>
+
+    <!-- 2. plan / approve -->
+    <section class="pane" id="p1">
+      <h2>Approve the plan</h2>
+      <p class="lead">Nothing is made until you press Approve.</p>
+      <div class="row"><label for="title">Video title</label><input class="in" id="title"></div>
+      <div class="sum">
+        <div><b id="nScenes">0</b><span>scenes</span></div>
+        <div><b id="nPics">0</b><span>pictures to make</span></div>
+        <div><b id="nCost">Free</b><span id="nCostL">in beta</span></div>
+      </div>
+      <h3>Pictures come from</h3>
+      <div class="src" id="srcs">
+        <label><input type="radio" name="src" value="art" checked><div><b>AI art</b><span>One locked look for the whole film. Characters keep the same face in every scene.</span></div></label>
+        <label><input type="radio" name="src" value="archive"><div><b>Real archive photos</b><span>Free, real photos from Wikimedia Commons for history and documentaries. Credits are added to your description.</span></div></label>
+        <label><input type="radio" name="src" value="mine"><div><b>My own pictures</b><span>Use your photos or screenshots, in order, one per scene.</span></div></label>
+      </div>
+      <div id="lookbox"><h3>Look</h3><div class="looks" id="looks" style="margin-top:8px"></div></div>
+      <div id="mineBox" hidden><label class="btn">Choose pictures<input type="file" id="mfile" accept="image/*" multiple hidden></label> <span class="note" id="mineN"></span></div>
+      <div id="castBox"><h3>Cast</h3><p class="note" style="margin:6px 0 8px">Describe each character once. Every scene uses this.</p><div class="cast" id="cast"></div></div>
+      <h3>Chapters</h3>
+      <div class="chap" id="chap"></div>
+      <button class="btn pri big" id="approve">Approve and make the scenes</button>
+      <p class="status" id="pstat" aria-live="polite"></p>
+    </section>
+
+    <!-- 3. scenes -->
+    <section class="pane" id="p2">
+      <h2>Direct your scenes</h2>
+      <div class="bar" id="gbar"><i></i></div>
+      <p class="status" id="gstat" aria-live="polite"></p>
+      <div class="sel" id="sel">
+        <p class="note">Pick a scene in the strip below.</p>
+      </div>
+      <h3>Captions</h3>
+      <div class="two">
+        <div class="row"><label for="capStyle">Style</label><select id="capStyle"><option value="karaoke">Karaoke (word lights up)</option><option value="clean">Clean subtitles</option><option value="pop">Bold pop</option><option value="off">No captions</option></select></div>
+        <div class="row"><label for="capPos">Position</label><select id="capPos"><option value="low">Bottom</option><option value="mid">Middle</option></select></div>
+      </div>
+      <button class="btn pri big" id="toExport" disabled>Next: export</button>
+    </section>
+
+    <!-- 4. export -->
+    <section class="pane" id="p3">
+      <h2>Export</h2>
+      <div class="two">
+        <div class="row"><label for="qual">Quality</label><select id="qual"><option value="1080">1080p</option><option value="720">720p (faster)</option></select></div>
+        <div class="row"><label for="fps">Frame rate</label><select id="fps"><option value="30">30 fps</option><option value="24">24 fps (film)</option></select></div>
+      </div>
+      <button class="btn pri big" id="render">Export MP4</button>
+      <div class="bar" hidden id="xbar"><i></i></div>
+      <p class="status" id="xstat" aria-live="polite"></p>
+      <h3>YouTube pack</h3>
+      <div class="acts">
+        <button class="btn" id="dlSrt">Subtitles (.srt)</button>
+        <button class="btn" id="dlThumb">Thumbnail</button>
+        <button class="btn" id="cpDesc">Copy description</button>
+      </div>
+      <pre id="desc"></pre>
+    </section>
+  </aside>
+</main>
+
+<section class="dock">
+  <div class="dhead"><span id="dinfo">No scenes yet</span><span id="dlang"></span></div>
+  <div class="strip" id="strip"><div class="empty">Scenes appear here after Kathaa reads your voiceover.</div></div>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mbox"><h3 id="mt">Your video is ready</h3><video id="mv" controls playsinline></video>
+    <div class="acts"><a class="btn pri" id="mdl" download>Download</a><button class="btn" id="mclose">Close</button></div>
+    <p class="note" id="mnote"></p></div>
+</div>
+
+<audio id="vo" preload="auto"></audio>
+
+<script>
+'use strict';
+/* =========================================================================
+   Kathaa (by Ovrix). Everything runs in the browser except three server calls:
+   /api/transcribe (speech to text), /api/ai (planning), /api/image (scene art).
+   Real archive photos come straight from Wikimedia Commons.
+   ========================================================================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmt=s=>{s=Math.max(0,s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(Math.floor(s%60)).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MAX_MIN=30;
+
+const LOOKS={
+  cinematic:{n:'Cinematic',p:'cinematic film still, dramatic natural lighting, shallow depth of field, rich colour grade, 35mm',c:'linear-gradient(135deg,#2a3b4f,#c08a4a)'},
+  miniature:{n:'Indian miniature',p:'traditional Indian miniature painting, Mughal and Rajput style, flat perspective, fine gold detailing, mineral pigments',c:'linear-gradient(135deg,#8a2f1d,#d9a441 60%,#2f5d50)'},
+  anime:{n:'Anime',p:'high quality anime film still, clean line art, painterly backgrounds, soft cel shading',c:'linear-gradient(135deg,#ff9bb3,#7aa7ff)'},
+  pixar:{n:'3D animated',p:'3D animated feature film still, soft global illumination, expressive stylised characters',c:'linear-gradient(135deg,#ffb36b,#5bb0e8)'},
+  watercolor:{n:'Watercolour',p:'loose watercolour illustration, paper texture, soft washes, gentle palette',c:'linear-gradient(135deg,#bcd7e8,#e8c9b5)'},
+  ink:{n:'Ink and wash',p:'black ink and grey wash illustration, expressive brushwork, high contrast, minimal colour',c:'linear-gradient(135deg,#111,#9a9a9a)'},
+  noir:{n:'Comic noir',p:'graphic novel panel, heavy shadows, bold inks, limited palette with one accent colour',c:'linear-gradient(135deg,#0d0d12,#b8323a)'},
+  archival:{n:'Old photograph',p:'vintage black and white archival photograph, film grain, period accurate, documentary',c:'linear-gradient(135deg,#3a352d,#cbbfa6)'}
+};
+const PACE={slow:8,medium:5,fast:3};
+const LANG_NAME={gu:'Gujarati',hi:'Hindi',mr:'Marathi',bn:'Bengali',ta:'Tamil',te:'Telugu',kn:'Kannada',ml:'Malayalam',pa:'Punjabi',or:'Odia',hinglish:'Hinglish',en:'English'};
+
+/* ---------- project state ---------- */
+function blank(){return{id:uid(),aspect:'16:9',lang:'',pace:'medium',script:'',src:'art',look:'cinematic',title:'',chapters:[],cast:[],scenes:[],words:[],yt:null,capStyle:'karaoke',capPos:'low',audioName:'',dur:0,step:0,maxStep:0}}
+let P=blank();
+let AUDIO=null,AUDIO16=null,AUDIOFILE=null;   // decoded voiceover (48 kHz for export, 16 kHz mono for reading)
+const IMG=new Map();                            // scene/cast id -> {bmp, blob, url}
+let HAS_AI=false,HAS_IMG=false,BUSY=false,SEL=null;
+
+/* ---------- storage: one project kept in this browser (IndexedDB) ---------- */
+const DB=(()=>{let d;const open=()=>d||(d=new Promise((res,rej)=>{const r=indexedDB.open('kathaa',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('kv',mode),s=t.objectStore('kv'),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})};
+  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),clear:()=>tx('readwrite',s=>s.clear())}})();
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{try{await DB.set('project',JSON.parse(JSON.stringify(P)));$('#saved').textContent='Saved in this browser'}catch(e){$('#saved').textContent=''}},400)}
+async function saveImg(id,blob){try{await DB.set('img:'+id,blob)}catch(e){}}
+async function restore(){
+  try{const p=await DB.get('project');if(!p||!p.scenes)return false;const f=await DB.get('audio');if(!f)return false;
+    P={...blank(),...p};await loadAudio(f,true);
+    const ids=[...P.scenes.map(s=>s.id),...P.cast.map(c=>c.id)];
+    for(const id of ids){const b=await DB.get('img:'+id);if(b)await setImg(id,b,false)}
+    for(const s of P.scenes)if(s.status==='busy')s.status=IMG.has(s.id)?'ok':'todo';
+    return true}catch(e){console.warn(e);return false}}
+
+/* ---------- server helpers ---------- */
+async function post(url,body,tries=3){
+  for(let k=0;k<tries;k++){
+    const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).catch(()=>null);
+    if(r&&r.ok)return r.json();
+    const j=r?await r.json().catch(()=>({})):{};
+    if(r&&(r.status===400||r.status===403||r.status===422))throw new Error(j.error||'Request refused');
+    if(r&&r.status===429&&/daily/i.test(j.error||''))throw new Error(j.error);
+    if(k===tries-1)throw new Error(j.error||'The AI is busy. Try again in a minute.');
+    await sleep(r&&r.status===429?8000:2000*(k+1))}}
+function parseJSON(t){t=String(t||'').replace(/```(json)?/g,'');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(a,b+1))}
+async function ai(prompt){const j=await post('/api/ai',{prompt});return parseJSON(j.text)}
+async function pool(items,n,fn){let i=0;const run=async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:Math.min(n,items.length)},run))}
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+function wav(f,sr){const n=f.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}return buf}
+
+/* ---------- images ---------- */
+async function setImg(id,blob,persist=true){
+  const bmp=await createImageBitmap(blob).catch(()=>null);if(!bmp)return false;
+  const old=IMG.get(id);if(old){URL.revokeObjectURL(old.url);old.bmp.close?.()}
+  IMG.set(id,{bmp,blob,url:URL.createObjectURL(blob)});if(persist)saveImg(id,blob);return true}
+const fromB64=(d,mime)=>{const bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime||'image/png'})};
+async function jpeg64(blob,max=640){const bmp=await createImageBitmap(blob),s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=new OffscreenCanvas(Math.round(bmp.width*s),Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return b64(await (await c.convertToBlob({type:'image/jpeg',quality:.85})).arrayBuffer())}
+
+/* ---------- 1. voice ---------- */
+async function loadAudio(file,quiet){
+  const buf=await file.arrayBuffer();
+  const full=await new OfflineAudioContext(2,1,48000).decodeAudioData(buf.slice(0));
+  if(full.duration>MAX_MIN*60+5)throw new Error(`That is ${fmt(full.duration)} long. Kathaa takes up to ${MAX_MIN} minutes for now.`);
+  if(full.duration<10)throw new Error('That is shorter than 10 seconds. Use a longer voiceover.');
+  const n=Math.ceil(full.duration*16000),oc=new OfflineAudioContext(1,n,16000),src=oc.createBufferSource();src.buffer=full;src.connect(oc.destination);src.start();
+  AUDIO=full;AUDIO16=(await oc.startRendering()).getChannelData(0);AUDIOFILE=file;
+  P.dur=full.duration;P.audioName=file.name;
+  const vo=$('#vo');if(vo.src)URL.revokeObjectURL(vo.src);vo.src=URL.createObjectURL(file);
+  if(!quiet)try{await DB.set('audio',file)}catch(e){}
+  $('#dropt').textContent=file.name;$('#drops').textContent=fmt(full.duration)+' · ready to read';
+  $('#read').disabled=false;$('#play').disabled=false;$('#seek').disabled=false;tick();
+}
+// where someone is speaking, from loudness (used to time a pasted script)
+function speechWindows(){
+  const f=AUDIO16,hop=320,n=Math.floor(f.length/hop),env=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;for(let j=i*hop,e=j+hop;j<e;j++)s+=f[j]*f[j];env[i]=10*Math.log10(s/hop+1e-10)}
+  const so=[...env].sort((a,b)=>a-b),lo=so[Math.floor(n*.08)],hi=so[Math.floor(n*.98)],thr=lo+(hi-lo)*.3,out=[];let st=-1;
+  for(let i=0;i<=n;i++){const v=i<n&&env[i]>thr;if(v&&st<0)st=i;if(!v&&st>=0){out.push([st*.02,i*.02]);st=-1}}
+  const m=[];for(const g of out){const l=m[m.length-1];if(l&&g[0]-l[1]<.35)l[1]=g[1];else m.push([...g])}
+  return m.filter(g=>g[1]-g[0]>.12)}
+// spread words over time windows in proportion to their length
+function layWords(ws,win){const w=ws.map(x=>x.length+2),W=w.reduce((a,b)=>a+b,0),D=win.reduce((a,g)=>a+g[1]-g[0],0),out=[];let gi=0,pos=win[0][0];
+  ws.forEach((x,k)=>{let rem=w[k]/W*D,s=pos,e=pos;
+    while(rem>1e-6&&gi<win.length){const room=win[gi][1]-e;if(rem<=room+1e-9){e+=rem;rem=0}else{rem-=room;gi++;if(gi<win.length)e=win[gi][0]}}
+    out.push({w:x,s,e});if(gi+1<win.length&&e>=win[gi][1]-1e-6){gi++;pos=win[gi][0]}else pos=e});return out}
+function segWords(segs){const out=[];for(const g of segs){const ws=String(g.text).trim().split(/\s+/).filter(Boolean);if(!ws.length)continue;out.push(...layWords(ws,[[g.start,Math.max(g.end,g.start+.3)]]))}return out}
+
+async function read(){
+  if(BUSY||!AUDIO16)return;BUSY=true;$('#read').disabled=true;const bar=$('#rbar');bar.hidden=false;const st=$('#rstat');st.className='status';
+  try{
+    P.lang=$('#lang').value;P.pace=$('#pace').value;P.script=$('#script').value.trim();P.aspect=$('#aspect [aria-pressed=true]').dataset.v;
+    let segs=[];
+    if(P.script){
+      st.textContent='Timing your script to your voice…';
+      const words=P.script.split(/\s+/).filter(Boolean),win=speechWindows();
+      P.words=layWords(words,win.length?win:[[0,P.dur]]);
+      segs=groupSegs(P.words,10);
+    }else{
+      if(!HAS_AI)throw new Error('Reading speech needs the online version of Kathaa. Paste your script above to work without it.');
+      const step=50*16000,chunks=[];for(let off=0;off<AUDIO16.length;off+=step)chunks.push(off);
+      let done=0;st.textContent=`Reading ${fmt(P.dur)} of voice…`;
+      const parts=new Array(chunks.length);
+      await pool(chunks,3,async(off,k)=>{const j=await post('/api/transcribe',{audio:b64(wav(AUDIO16.subarray(off,off+step),16000)),lang:P.lang});
+        const t0=off/16000,len=Math.min(step,AUDIO16.length-off)/16000;
+        parts[k]=(j.segments||[]).map(s=>({start:t0+clamp(+s.start||0,0,len),end:t0+clamp(+s.end||0,0,len),text:String(s.text||'')})).filter(s=>s.text.trim());
+        done++;bar.firstChild.style.width=(done/chunks.length*60)+'%'});
+      segs=parts.flat().sort((a,b)=>a.start-b.start);
+      if(!segs.length)throw new Error('No speech found in this file.');
+      P.words=segWords(segs);
+    }
+    st.textContent='Planning chapters, cast and scenes…';bar.firstChild.style.width='70%';
+    await plan(segs);
+    bar.firstChild.style.width='100%';st.textContent='';
+    P.maxStep=Math.max(P.maxStep,1);go(1);save();
+  }catch(e){st.textContent=e.message;st.className='status bad'}
+  finally{BUSY=false;$('#read').disabled=false;setTimeout(()=>{bar.hidden=true;bar.firstChild.style.width=0},600)}
+}
+function groupSegs(words,n){const out=[];for(let i=0;i<words.length;i+=n){const g=words.slice(i,i+n);out.push({start:g[0].s,end:g[g.length-1].e,text:g.map(x=>x.w).join(' ')})}return out}
+
+/* ---------- 2. plan ---------- */
+function cutScenes(segs){
+  // scenes follow sentences, close to the chosen pace
+  const target=PACE[P.pace]||5,out=[];let cur=null;
+  for(const g of segs){
+    if(!cur)cur={s:g.start,e:g.end,line:g.text};else{cur.e=g.end;cur.line+=' '+g.text}
+    const len=cur.e-cur.s,end=/[.!?।॥]$/.test(g.text.trim());
+    if(len>=target*1.6||(len>=target*.8&&end)){out.push(cur);cur=null}}
+  if(cur)out.push(cur);
+  // fill gaps so scenes cover the whole voiceover
+  out.forEach((s,i)=>{s.s=i?out[i-1].e:0});if(out.length)out[out.length-1].e=P.dur;
+  return out}
+async function plan(segs){
+  const raw=cutScenes(segs);
+  const txt=segs.map(g=>`[${Math.round(g.start)}] ${g.text}`).join('\n');
+  P.scenes=raw.map(r=>({id:uid(),s:r.s,e:r.e,line:r.line,prompt:'',query:'',cast:[],status:'todo',credit:null,note:''}));
+  P.title='';P.chapters=[];P.cast=[];P.yt=null;
+  if(HAS_AI){
+    // one pass for the whole story, then scene prompts in blocks so long videos fit
+    const head=await ai(`You plan a faceless YouTube video from its voiceover transcript (numbers in brackets are seconds).
+Return ONLY JSON: {"title":string,"chapters":[{"t":seconds,"title":string}],"cast":[{"name":string,"look":string}],"youtube":{"titles":[3 strings],"description":string,"tags":[up to 12 strings]}}
+- title: a strong YouTube title in the transcript's language, under 70 characters.
+- chapters: 3 to 12 chapters, first at t=0, each title under 6 words, in the transcript's language.
+- cast: the recurring people or creatures (max 5). "look" = a fixed visual description in English: age, face, hair, skin tone, clothing, colours, so an artist draws them the same way every time. Empty list if none.
+- description: 2 short paragraphs in the transcript's language, no hashtags, no timestamps.
+Transcript:
+${txt.slice(0,48000)}`);
+    P.title=String(head.title||'').slice(0,100);
+    P.chapters=(head.chapters||[]).map(c=>({t:clamp(+c.t||0,0,P.dur),title:String(c.title||'').slice(0,60)})).filter(c=>c.title).sort((a,b)=>a.t-b.t);
+    P.cast=(head.cast||[]).slice(0,5).map(c=>({id:uid(),name:String(c.name||'').slice(0,40),look:String(c.look||'').slice(0,400)})).filter(c=>c.name);
+    P.yt=head.youtube||null;
+    const names=P.cast.map(c=>c.name);const blocks=[];for(let i=0;i<P.scenes.length;i+=40)blocks.push(P.scenes.slice(i,i+40));
+    await pool(blocks,3,async blk=>{
+      const j=await ai(`You are the art director of a faceless YouTube video. For each scene, write what the picture shows.
+Cast (use these exact names when they appear): ${names.join(', ')||'none'}.
+Return ONLY JSON: {"scenes":[{"i":number,"prompt":string,"query":string,"cast":[names]}]} with one item per scene, same i.
+- prompt: one vivid English sentence describing a single still image for this moment (subject, action, setting, time of day, camera angle). No text in the image. Vary the camera: wide, medium, close-up.
+- query: 2 to 4 English words to search a real photo archive for this moment (place, object, person, era).
+- cast: names from the cast list who are visible.
+Scenes:
+${blk.map((s,k)=>`${k}: ${s.line}`).join('\n')}`);
+      for(const x of j.scenes||[]){const s=blk[+x.i];if(!s)continue;s.prompt=String(x.prompt||'').slice(0,600);s.query=String(x.query||'').slice(0,80);s.cast=(x.cast||[]).map(n=>P.cast.find(c=>c.name===n)?.id).filter(Boolean)}});
+  }
+  for(const s of P.scenes){if(!s.prompt)s.prompt=s.line;if(!s.query)s.query=s.line.split(/\s+/).slice(0,4).join(' ')}
+  if(!P.title)P.title=(segs[0]?.text||'My video').split(/\s+/).slice(0,8).join(' ');
+  if(!P.chapters.length){const every=Math.max(60,P.dur/6);for(let t=0;t<P.dur-20;t+=every){const s=sceneAt(t);P.chapters.push({t:s?s.s:t,title:(s?.line||'').split(/\s+/).slice(0,4).join(' ')||'Chapter'})}}
+  P.chapters[0].t=0;
+  drawPlan();strip();
+}
+function picsNeeded(){if(P.src!=='art')return 0;return P.scenes.filter(s=>!IMG.has(s.id)).length+P.cast.filter(c=>!IMG.has(c.id)).length}
+function drawPlan(){
+  $('#title').value=P.title;$('#nScenes').textContent=P.scenes.length;
+  $$('#srcs input').forEach(i=>i.checked=i.value===P.src);
+  const n=picsNeeded();$('#nPics').textContent=n;
+  $('#nCost').textContent=P.src==='art'?'Free':'Free';$('#nCostL').textContent=P.src==='art'?'in beta, daily limit applies':P.src==='archive'?'archive photos':'your pictures';
+  $('#lookbox').hidden=$('#castBox').hidden=P.src!=='art';$('#mineBox').hidden=P.src!=='mine';
+  if(P.src==='art'&&!HAS_IMG)$('#pstat').textContent='AI art needs the online version of Kathaa. Archive photos and your own pictures work here.';
+  $('#looks').innerHTML=Object.entries(LOOKS).map(([k,l])=>`<button type="button" data-look="${k}" aria-pressed="${k===P.look}"><i style="background:${l.c}"></i>${esc(l.n)}</button>`).join('');
+  $('#cast').innerHTML=P.cast.length?P.cast.map(c=>`<div class="who" data-id="${c.id}">${IMG.has(c.id)?`<img src="${IMG.get(c.id).url}" alt="">`:'<div class="ph"></div>'}<div><input class="in" value="${esc(c.name)}" aria-label="Name" data-f="name"><textarea data-f="look" aria-label="How ${esc(c.name)} looks">${esc(c.look)}</textarea></div></div>`).join(''):'<p class="note">No recurring characters found. Scenes are drawn from the story.</p>';
+  $('#chap').innerHTML=P.chapters.map((c,i)=>`<div><span class="tm">${fmt(c.t)}</span><input class="in" value="${esc(c.title)}" data-i="${i}" aria-label="Chapter ${i+1} title"></div>`).join('');
+}
+
+/* ---------- 3. scenes ---------- */
+const sceneAt=t=>P.scenes.find(s=>t>=s.s&&t<s.e)||P.scenes[P.scenes.length-1];
+const shape=()=>P.aspect==='9:16'?[1080,1920]:[1920,1080];
+function artPrompt(s,extra=''){
+  const look=LOOKS[P.look]||LOOKS.cinematic,cast=s.cast.map(id=>P.cast.find(c=>c.id===id)).filter(Boolean);
+  return `${look.p}. ${s.prompt}${cast.length?' Characters: '+cast.map(c=>`${c.name}: ${c.look}`).join('; ')+'.':''}${extra?' Change: '+extra:''} Frame for a ${P.aspect==='9:16'?'vertical 9:16':'wide 16:9'} video.`}
+async function makeCast(c){
+  const look=LOOKS[P.look]||LOOKS.cinematic;
+  const j=await post('/api/image',{prompt:`${look.p}. Character reference sheet of ${c.name}: ${c.look}. One person, centred, head and shoulders, plain neutral background, even light.`,aspect:'1:1'});
+  await setImg(c.id,fromB64(j.image,j.mime))}
+async function makeArt(s,extra=''){
+  const refs=[];for(const id of s.cast.slice(0,2)){const im=IMG.get(id);if(im)refs.push(await jpeg64(im.blob,512))}
+  if(extra&&IMG.has(s.id))refs.push(await jpeg64(IMG.get(s.id).blob,768));
+  const j=await post('/api/image',{prompt:artPrompt(s,extra)+(extra&&IMG.has(s.id)?' Edit the last reference image: keep everything else the same.':''),aspect:P.aspect==='9:16'?'9:16':'16:9',refs});
+  await setImg(s.id,fromB64(j.image,j.mime))}
+// Wikimedia Commons: free, real photos. Each result keeps its author and licence for the credits.
+const USED=new Set();
+async function commons(q,skip=0){
+  const u=`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}&prop=imageinfo&iiprop=url|size|extmetadata|mime&iiurlwidth=1920`;
+  const j=await fetch(u).then(r=>r.json());const pages=Object.values(j.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+  const ok=pages.map(p=>({p,ii:p.imageinfo?.[0]})).filter(x=>x.ii&&/jpeg|png|webp/.test(x.ii.mime)&&x.ii.width>=800&&!USED.has(x.p.title));
+  const want=P.aspect==='9:16'?.8:1.2;ok.sort((a,b)=>Math.abs(a.ii.width/a.ii.height-want)-Math.abs(b.ii.width/b.ii.height-want));
+  return ok[skip%Math.max(1,ok.length)]||null}
+const stripTags=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+async function makeArchive(s,skip=0){
+  let hit=await commons(s.query,skip);
+  if(!hit&&s.query.split(' ').length>2)hit=await commons(s.query.split(' ').slice(0,2).join(' '),skip);
+  if(!hit)throw new Error('No archive photo found');
+  const blob=await fetch(hit.ii.thumburl||hit.ii.url).then(r=>{if(!r.ok)throw new Error('photo '+r.status);return r.blob()});
+  if(s.credit)USED.delete(s.credit.title);USED.add(hit.p.title);
+  const m=hit.ii.extmetadata||{};
+  s.credit={title:hit.p.title,author:stripTags(m.Artist?.value)||'Unknown',license:stripTags(m.LicenseShortName?.value)||'see page',page:hit.ii.descriptionurl};
+  await setImg(s.id,blob)}
+let MINE=[];
+async function makeMine(s,i){if(!MINE.length)throw new Error('Choose your pictures first');await setImg(s.id,MINE[i%MINE.length])}
+
+async function generate(){
+  if(BUSY)return;BUSY=true;go(2);P.maxStep=Math.max(P.maxStep,2);
+  const bar=$('#gbar'),st=$('#gstat');st.className='status';bar.hidden=false;
+  try{
+    if(P.src==='art'){
+      if(!HAS_IMG)throw new Error('AI art needs the online version of Kathaa. Go back and pick archive photos or your own pictures.');
+      const cast=P.cast.filter(c=>!IMG.has(c.id));
+      if(cast.length){st.textContent='Designing your cast…';await pool(cast,3,c=>makeCast(c).catch(e=>{st.textContent=c.name+': '+e.message}))}
+    }
+    const todo=P.scenes.filter(s=>!IMG.has(s.id));let done=P.scenes.length-todo.length,fails=0;
+    const total=P.scenes.length;
+    await pool(todo,P.src==='art'?3:4,async s=>{
+      const i=P.scenes.indexOf(s);s.status='busy';mark(s);
+      try{if(P.src==='art')await makeArt(s);else if(P.src==='archive')await makeArchive(s).catch(async e=>{if(HAS_IMG){s.credit=null;await makeArt(s)}else throw e});else await makeMine(s,i);s.status='ok';s.note=''}
+      catch(e){s.status='bad';s.note=e.message;fails++;if(/daily/i.test(e.message))throw e}
+      done++;bar.firstChild.style.width=(done/total*100)+'%';st.textContent=`${done} of ${total} scenes ready`;mark(s);if(SEL===s.id)select(s.id);save()});
+    st.textContent=fails?`${fails} scene${fails>1?'s':''} could not be made. Pick one in the strip and try again.`:`All ${total} scenes are ready. Press play, then fix any scene you don't like.`;
+    if(fails)st.className='status bad';
+  }catch(e){st.textContent=e.message;st.className='status bad'}
+  finally{BUSY=false;$('#toExport').disabled=!P.scenes.some(s=>IMG.has(s.id));if(!$('#toExport').disabled)P.maxStep=Math.max(P.maxStep,3);steps();save();if(!SEL&&P.scenes[0])select(P.scenes[0].id)}
+}
+function mark(s){const el=document.querySelector(`.sc[data-id="${s.id}"]`);if(!el)return;const st=el.querySelector('.st');st.className='st '+(s.status==='ok'?'ok':s.status==='busy'?'busy':s.status==='bad'?'bad':'');
+  const im=IMG.get(s.id);const ph=el.querySelector('img,.ph');if(im&&ph.tagName!=='IMG'){ph.outerHTML=`<img src="${im.url}" alt="">`}else if(im)ph.src=im.url}
+
+function select(id){
+  SEL=id;const s=P.scenes.find(x=>x.id===id);if(!s)return;
+  $$('.sc').forEach(el=>el.setAttribute('aria-current',el.dataset.id===id));
+  const im=IMG.get(id),cast=s.cast.map(c=>P.cast.find(x=>x.id===c)).filter(Boolean);
+  $('#sel').innerHTML=`${im?`<img src="${im.url}" alt="Scene picture">`:''}
+    <div class="dhead" style="margin:0"><span>Scene ${P.scenes.indexOf(s)+1} · <b>${fmt(s.s)}–${fmt(s.e)}</b></span>${s.note?`<span style="color:var(--bad)">${esc(s.note)}</span>`:''}</div>
+    <q>${esc(s.line)}</q>
+    ${s.credit?`<p class="credit">Photo: <a href="${esc(s.credit.page)}" target="_blank" rel="noopener">${esc(s.credit.title.replace(/^File:/,''))}</a> · ${esc(s.credit.author)} · ${esc(s.credit.license)}</p>`:''}
+    <div class="row"><label for="chg">Change this scene</label><input class="in" id="chg" placeholder="${P.src==='archive'?'e.g. show the fort from outside':'e.g. make it night, add rain'}"></div>
+    <div class="acts">
+      <button class="btn pri" id="doChg">Apply</button>
+      ${P.src==='archive'?'<button class="btn" id="nextPh">Next photo</button>':''}
+      <button class="btn" id="redo">Make again</button>
+      <label class="btn">Use my picture<input type="file" accept="image/*" id="own" hidden></label>
+    </div>
+    ${cast.length&&P.src==='art'?`<div class="row"><label for="fixw">Fix a character everywhere</label><div class="two"><select id="fixw">${cast.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><input class="in" id="fixt" placeholder="e.g. older, white beard"></div><button class="btn" id="doFix">Update in every scene</button></div>`:''}
+    <details><summary class="note" style="cursor:pointer">Picture brief</summary><textarea id="pr" style="margin-top:8px">${esc(P.src==='archive'?s.query:s.prompt)}</textarea></details>`;
+  const busy=fn=>async()=>{if(BUSY)return;BUSY=true;s.status='busy';mark(s);$$('#sel button').forEach(b=>b.disabled=true);
+    try{const pr=$('#pr').value.trim();if(P.src==='archive')s.query=pr||s.query;else s.prompt=pr||s.prompt;await fn();s.status='ok';s.note=''}catch(e){s.status=IMG.has(s.id)?'ok':'bad';s.note=e.message}
+    BUSY=false;mark(s);select(s.id);save();tick()};
+  $('#doChg').onclick=busy(async()=>{const t=$('#chg').value.trim();if(!t)throw new Error('Type what to change');
+    if(P.src==='archive'){s.query=t;await makeArchive(s)}else{if(!HAS_IMG)throw new Error('Changes need the online version');await makeArt(s,t)}});
+  $('#redo').onclick=busy(async()=>{if(P.src==='archive')await makeArchive(s,1);else if(P.src==='art')await makeArt(s);else await makeMine(s,P.scenes.indexOf(s))});
+  if($('#nextPh'))$('#nextPh').onclick=busy(async()=>{s.skip=(s.skip||0)+1;await makeArchive(s,s.skip)});
+  $('#own').onchange=busy(async()=>{const f=$('#own').files[0];if(f){s.credit=null;await setImg(s.id,f)}});
+  if($('#doFix'))$('#doFix').onclick=async()=>{const c=P.cast.find(x=>x.id===$('#fixw').value),t=$('#fixt').value.trim();if(!c||!t||BUSY)return;
+    c.look=(c.look+'. '+t).slice(0,500);BUSY=true;const st=$('#gstat');st.className='status';
+    try{st.textContent=`Redrawing ${c.name}…`;await makeCast(c);const hit=P.scenes.filter(x=>x.cast.includes(c.id));let k=0;
+      await pool(hit,3,async x=>{x.status='busy';mark(x);try{await makeArt(x);x.status='ok'}catch(e){x.status='bad';x.note=e.message}k++;st.textContent=`${c.name}: ${k} of ${hit.length} scenes updated`;mark(x)});
+    }catch(e){st.textContent=e.message;st.className='status bad'}BUSY=false;select(s.id);save()};
+  // jump the preview to this scene
+  const vo=$('#vo');if(vo.paused){vo.currentTime=s.s+.01;tick()}
+}
+function strip(){
+  const el=$('#strip');if(!P.scenes.length){el.innerHTML='<div class="empty">Scenes appear here after Kathaa reads your voiceover.</div>';$('#dinfo').textContent='No scenes yet';return}
+  let ci=0,h='';
+  P.scenes.forEach((s,i)=>{while(ci<P.chapters.length&&P.chapters[ci].t<=s.s+.01){h+=`<span class="ch">${esc(P.chapters[ci].title)}</span>`;ci++}
+    const im=IMG.get(s.id);h+=`<button class="sc${P.aspect==='9:16'?' v':''}" data-id="${s.id}" aria-label="Scene ${i+1}" aria-current="${SEL===s.id}"><i class="st ${s.status==='ok'?'ok':s.status==='bad'?'bad':''}"></i>${im?`<img src="${im.url}" alt="" loading="lazy">`:'<div class="ph"></div>'}<span>${fmt(s.s)}</span></button>`});
+  el.innerHTML=h;$('#dinfo').innerHTML=`<b>${P.scenes.length}</b> scenes · <b>${P.chapters.length}</b> chapters · ${fmt(P.dur)}`;$('#dlang').textContent=P.lang?LANG_NAME[P.lang]:'';
+}
+
+/* ---------- renderer: Ken Burns, crossfades, chapter cards, captions ---------- */
+const FONT_BY_SCRIPT=[[/[\u0A80-\u0AFF]/,'Baloo Bhai 2'],[/[\u0980-\u09FF]/,'Baloo Da 2'],[/[\u0B80-\u0BFF]/,'Baloo Thambi 2'],[/[\u0C00-\u0C7F]/,'Baloo Tammudu 2'],[/[\u0C80-\u0CFF]/,'Baloo Tamma 2'],[/[\u0D00-\u0D7F]/,'Baloo Chettan 2'],[/[\u0A00-\u0A7F]/,'Baloo Paaji 2'],[/[\u0B00-\u0B7F]/,'Baloo Bhaina 2']];
+const fontFor=t=>(FONT_BY_SCRIPT.find(([r])=>r.test(t))||[0,'Baloo 2'])[1];
+async function loadFonts(){const sample=P.words.slice(0,40).map(w=>w.w).join(' ')+P.title+P.chapters.map(c=>c.title).join(' ');const f=fontFor(sample);
+  try{await Promise.all([document.fonts.load(`800 64px "${f}"`,sample),document.fonts.load('600 64px Geist')])}catch(e){}}
+function cover(g,bmp,W,H,z,ox,oy){const s=Math.max(W/bmp.width,H/bmp.height)*z,w=bmp.width*s,h=bmp.height*s;g.drawImage(bmp,(W-w)/2+ox*W,(H-h)/2+oy*H,w,h)}
+function drawScene(g,s,i,t,W,H){
+  const im=IMG.get(s.id);
+  if(!im){g.fillStyle='#101217';g.fillRect(0,0,W,H);g.fillStyle='#5d6372';g.font=`500 ${Math.round(H*.03)}px Geist`;g.textAlign='center';g.fillText(s.status==='busy'?'Making this scene…':'Scene '+(i+1),W/2,H/2);return}
+  const p=clamp((t-s.s)/Math.max(s.e-s.s,.01),0,1),mv=i%4,ease=p*p*(3-2*p);
+  const z=mv===1?1.16-.1*ease:1.06+.1*ease,ox=mv===2?(.03-.06*ease):mv===3?(-.03+.06*ease):0,oy=mv===0?.01-.02*ease:0;
+  cover(g,im.bmp,W,H,z,ox,oy)}
+function frame(g,t,W,H){
+  g.fillStyle='#000';g.fillRect(0,0,W,H);if(!P.scenes.length){drawIdle(g,W,H);return}
+  const i=Math.max(0,P.scenes.findIndex(s=>t>=s.s&&t<s.e)),s=P.scenes[i]||P.scenes[P.scenes.length-1];
+  drawScene(g,s,i,t,W,H);
+  const X=.45,into=t-s.s;if(i>0&&into<X){g.globalAlpha=1-into/X;drawScene(g,P.scenes[i-1],i-1,t,W,H);g.globalAlpha=1}
+  // vignette
+  const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'#0000');v.addColorStop(1,'#0008');g.fillStyle=v;g.fillRect(0,0,W,H);
+  // chapter card for the first 2.4 s of each chapter
+  const ci=P.chapters.findIndex((c,k)=>t>=c.t&&(k===P.chapters.length-1||t<P.chapters[k+1].t)),c=P.chapters[ci];
+  if(c&&t-c.t<2.4&&(ci>0||t<2.4)){const a=Math.min(1,(t-c.t)/.35,(2.4-(t-c.t))/.35),u=Math.min(W,H);
+    g.globalAlpha=a*.55;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=a;g.textAlign='center';g.fillStyle='#f2b24a';
+    g.font=`500 ${Math.round(u*.028)}px "Geist Mono",monospace`;g.fillText(ci===0&&P.title?'':'CHAPTER '+String(ci+1).padStart(2,'0'),W/2,H/2-u*.06);
+    g.fillStyle='#fff';const f=fontFor(c.title);g.font=`800 ${Math.round(u*.075)}px "${f}","Baloo 2",sans-serif`;
+    wrap(g,ci===0&&P.title?P.title:c.title,W/2,H/2+u*.02,W*.82,u*.085);g.globalAlpha=1}
+  if(P.capStyle!=='off')captions(g,t,W,H)}
+function wrap(g,text,x,y,max,lh){const ws=String(text).split(/\s+/),lines=[];let cur='';for(const w of ws){const n=cur?cur+' '+w:w;if(g.measureText(n).width>max&&cur){lines.push(cur);cur=w}else cur=n}if(cur)lines.push(cur);
+  lines.slice(0,3).forEach((l,k)=>g.fillText(l,x,y+(k-(Math.min(lines.length,3)-1)/2)*lh))}
+function capGroups(){if(capGroups.k===P.words&&capGroups.n===P.aspect+P.capStyle)return capGroups.v;
+  const max=P.capStyle==='clean'?(P.aspect==='9:16'?5:9):(P.aspect==='9:16'?3:5),out=[];let cur=[];
+  const push=()=>{if(cur.length){out.push({s:cur[0].s,e:cur[cur.length-1].e,w:cur});cur=[]}};
+  P.words.forEach(x=>{if(cur.length&&(x.s-cur[cur.length-1].e>.45||cur.length>=max))push();cur.push(x);if(/[.,!?।॥]$/.test(x.w))push()});push();
+  capGroups.k=P.words;capGroups.n=P.aspect+P.capStyle;return capGroups.v=out}
+function captions(g,t,W,H){
+  const gs=capGroups();let lo=0,hi=gs.length-1,G=null;while(lo<=hi){const m=(lo+hi)>>1;if(gs[m].e+.15<t)lo=m+1;else if(gs[m].s>t)hi=m-1;else{G=gs[m];break}}
+  if(!G)return;const u=Math.min(W,H),txt=G.w.map(x=>x.w).join(' '),f=fontFor(txt),size=Math.round(u*(P.capStyle==='clean'?.048:P.aspect==='9:16'?.078:.066));
+  g.font=`${P.capStyle==='clean'?700:800} ${size}px "${f}","Baloo 2",sans-serif`;g.textAlign='left';g.textBaseline='middle';
+  const sp=g.measureText(' ').width,ws=G.w.map(x=>({...x,wd:g.measureText(x.w).width})),lines=[[]],maxW=W*.86;let lw=0;
+  for(const x of ws){if(lw+x.wd>maxW&&lines[lines.length-1].length){lines.push([]);lw=0}lines[lines.length-1].push(x);lw+=x.wd+sp}
+  const lh=size*1.22,y0=(P.capPos==='mid'?H*.5:H*(P.aspect==='9:16'?.74:.86))-(lines.length-1)*lh/2;
+  if(P.capStyle==='clean'){const bw=Math.max(...lines.map(l=>l.reduce((a,x)=>a+x.wd+sp,-sp)))+size*.8;g.fillStyle='#000a';rrect(g,(W-bw)/2,y0-lh/2-size*.15,bw,lines.length*lh+size*.3,size*.25);g.fill()}
+  lines.forEach((l,k)=>{const lwid=l.reduce((a,x)=>a+x.wd+sp,-sp);let x=(W-lwid)/2;const y=y0+k*lh;
+    for(const w of l){const on=t>=w.s&&t<w.e+.05;
+      if(P.capStyle!=='clean'){g.lineWidth=size*.16;g.lineJoin='round';g.strokeStyle='#000';g.strokeText(w.w,x,y)}
+      g.fillStyle=P.capStyle==='karaoke'?(on?'#ffd84d':'#fff'):P.capStyle==='pop'?(on?'#f2b24a':'#fff'):'#fff';
+      if(P.capStyle==='pop'&&on){g.save();g.translate(x+w.wd/2,y);g.scale(1.08,1.08);g.fillText(w.w,-w.wd/2,0);g.restore()}else g.fillText(w.w,x,y);
+      x+=w.wd+sp}});
+  g.textBaseline='alphabetic'}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function drawIdle(g,W,H){const u=Math.min(W,H);g.fillStyle='#0b0c10';g.fillRect(0,0,W,H);
+  if(AUDIO16){const n=240,step=Math.floor(AUDIO16.length/n);g.fillStyle='#3a2c14';for(let i=0;i<n;i++){let m=0;for(let j=i*step,e=j+step;j<e;j+=64)m=Math.max(m,Math.abs(AUDIO16[j]));const h=Math.max(2,m*H*.4);g.fillRect(W*.08+i*(W*.84/n),H/2-h/2,W*.84/n*.6,h)}
+    const vo=$('#vo');g.fillStyle='#f2b24a';g.fillRect(W*.08+W*.84*(vo.currentTime/(P.dur||1)),H*.25,2,H*.5)}
+  else{g.fillStyle='#5d6372';g.textAlign='center';g.font=`500 ${Math.round(u*.034)}px Geist`;g.fillText('Your video appears here',W/2,H/2)}}
+
+/* ---------- preview ---------- */
+const cv=$('#cv'),g=cv.getContext('2d');let raf=0;
+function sizeCanvas(){const[w,h]=P.aspect==='9:16'?[720,1280]:[1280,720];if(cv.width!==w){cv.width=w;cv.height=h}}
+function tick(){sizeCanvas();const vo=$('#vo'),t=vo.currentTime||0;frame(g,t,cv.width,cv.height);
+  $('#time').textContent=fmt(t)+' / '+fmt(P.dur);if(document.activeElement!==$('#seek'))$('#seek').value=P.dur?Math.round(t/P.dur*1000):0;
+  if(!vo.paused){raf=requestAnimationFrame(tick);const s=sceneAt(t);if(s&&s.id!==tick.last){tick.last=s.id;const el=document.querySelector(`.sc[data-id="${s.id}"]`);el?.scrollIntoView({block:'nearest',inline:'nearest'})}}}
+$('#play').onclick=()=>{const vo=$('#vo');if(vo.paused){vo.play();$('#pico').innerHTML='<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" fill="currentColor"/>';$('#play').setAttribute('aria-label','Pause');tick()}else{vo.pause()}};
+$('#vo').onpause=()=>{$('#pico').innerHTML='<path d="M5 3l12 7-12 7z" fill="currentColor"/>';$('#play').setAttribute('aria-label','Play');cancelAnimationFrame(raf);tick()};
+$('#seek').oninput=e=>{$('#vo').currentTime=e.target.value/1000*P.dur;tick()};
+
+/* ---------- 4. export: fast MP4 with WebCodecs, real-time recording as a fallback ---------- */
+async function render(){
+  if(BUSY)return;BUSY=true;const btn=$('#render'),bar=$('#xbar'),st=$('#xstat');btn.disabled=true;bar.hidden=false;st.className='status';$('#vo').pause();
+  const q=+$('#qual').value,fps=+$('#fps').value,[W,H]=P.aspect==='9:16'?[Math.round(q*9/16/2)*2,q]:[Math.round(q*16/9/2)*2,q];
+  const c=document.createElement('canvas');c.width=W;c.height=H;const gg=c.getContext('2d',{alpha:false});
+  await loadFonts();let blob,ext='mp4';const t0=performance.now();
+  try{
+    const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/+esm');
+    if(!(await M.canEncodeVideo('avc',{width:W,height:H})))throw new Error('no-webcodecs');
+    const ac=['aac','opus'];let acodec=null;for(const a of ac)if(await M.canEncodeAudio(a,{numberOfChannels:2,sampleRate:48000})){acodec=a;break}
+    const out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+    const vs=new M.CanvasSource(c,{codec:'avc',bitrate:M.QUALITY_HIGH,keyFrameInterval:2});out.addVideoTrack(vs,{frameRate:fps});
+    let as=null;if(acodec){as=new M.AudioBufferSource({codec:acodec,bitrate:M.QUALITY_HIGH});out.addAudioTrack(as)}
+    await out.start();
+    const n=Math.ceil(P.dur*fps);
+    for(let i=0;i<n;i++){const t=i/fps;frame(gg,t,W,H);await vs.add(t,1/fps);
+      if(i%15===0){bar.firstChild.style.width=(i/n*100)+'%';const el=(performance.now()-t0)/1000,left=el/(i+1)*(n-i);st.textContent=`Rendering ${fmt(t)} of ${fmt(P.dur)} · about ${fmt(left)} left`;await sleep(0)}}
+    if(as)await as.add(AUDIO);
+    await out.finalize();blob=new Blob([out.target.buffer],{type:'video/mp4'});
+  }catch(e){
+    if(e.message!=='no-webcodecs')console.warn(e);
+    st.textContent='This browser cannot export fast. Recording in real time instead (keep this tab open)…';
+    ({blob,ext}=await realtime(c,gg,W,H,fps,bar));
+  }
+  const took=(performance.now()-t0)/1000,url=URL.createObjectURL(blob),name=(P.title||'kathaa').replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,60)+'.'+ext;
+  bar.firstChild.style.width='100%';st.textContent=`Done: ${fmt(P.dur)} video in ${fmt(took)}.`;
+  $('#mv').src=url;$('#mdl').href=url;$('#mdl').download=name;$('#mnote').textContent=`${W}×${H}, ${fps} fps, ${(blob.size/1048576).toFixed(1)} MB. No watermark. Archive photo credits are in the description.`;$('#modal').hidden=false;
+  BUSY=false;btn.disabled=false;setTimeout(()=>bar.hidden=true,800)}
+async function realtime(c,gg,W,H,fps,bar){
+  const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const actx=new AudioContext({sampleRate:48000}),dst=actx.createMediaStreamDestination(),src=actx.createBufferSource();src.buffer=AUDIO;src.connect(dst);
+  const stream=new MediaStream([...c.captureStream(fps).getVideoTracks(),...dst.stream.getAudioTracks()]);
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:10e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.start(500);const start=actx.currentTime+.1;src.start(start);
+  await new Promise(res=>{const loop=()=>{const t=actx.currentTime-start;frame(gg,Math.max(0,t),W,H);bar.firstChild.style.width=clamp(t/P.dur*100,0,100)+'%';if(t<P.dur)requestAnimationFrame(loop);else res()};loop()});
+  await new Promise(r=>{rec.onstop=r;rec.stop()});actx.close();const type=mime.split(';')[0];return{blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'}}
+$('#mclose').onclick=()=>{$('#modal').hidden=true;$('#mv').pause()};
+
+/* ---------- YouTube pack ---------- */
+const srtT=s=>{const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),x=Math.floor(ms%60000/1000),r=ms%1000;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')},${String(r).padStart(3,'0')}`};
+function srt(){const gs=capGroups();return gs.map((G,i)=>`${i+1}\n${srtT(G.s)} --> ${srtT(Math.max(G.e,G.s+.4))}\n${G.w.map(x=>x.w).join(' ')}\n`).join('\n')}
+function description(){
+  const yt=P.yt||{},chaps=P.chapters.map(c=>`${fmt(c.t)} ${c.title}`).join('\n');
+  const credits=[...new Map(P.scenes.filter(s=>s.credit).map(s=>[s.credit.title,s.credit])).values()];
+  return `${P.title}\n\n${yt.description||''}\n\nChapters\n${chaps}${credits.length?`\n\nPhoto credits (Wikimedia Commons)\n${credits.map(c=>`${c.title.replace(/^File:/,'')} · ${c.author} · ${c.license} · ${c.page}`).join('\n')}`:''}${(yt.tags||[]).length?`\n\nTags: ${yt.tags.join(', ')}`:''}${(yt.titles||[]).length>1?`\n\nOther title ideas:\n${yt.titles.map(t=>'· '+t).join('\n')}`:''}`.trim()}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('#dlSrt').onclick=()=>dl(new Blob([srt()],{type:'text/plain'}),'captions.srt');
+$('#cpDesc').onclick=async()=>{try{await navigator.clipboard.writeText(description());$('#cpDesc').textContent='Copied'}catch(e){$('#cpDesc').textContent='Select the text below'}setTimeout(()=>$('#cpDesc').textContent='Copy description',1800)};
+$('#dlThumb').onclick=async()=>{await loadFonts();const v=P.aspect==='9:16',W=v?1080:1280,H=v?1920:720,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const best=P.scenes.find(s=>IMG.has(s.id)&&s.cast.length)||P.scenes.find(s=>IMG.has(s.id));x.fillStyle='#000';x.fillRect(0,0,W,H);if(best)cover(x,IMG.get(best.id).bmp,W,H,1.04,0,0);
+  const gr=x.createLinearGradient(0,H*.35,0,H);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000e');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const u=Math.min(W,H),f=fontFor(P.title);x.font=`800 ${Math.round(u*.12)}px "${f}","Baloo 2",sans-serif`;x.textAlign='center';x.lineWidth=u*.018;x.strokeStyle='#000';x.lineJoin='round';
+  const t=P.title.split(/\s+/).slice(0,7).join(' ');x.fillStyle='#fff';
+  const ws=t.split(' '),lines=[];let cur='';for(const w of ws){const n=cur?cur+' '+w:w;if(x.measureText(n).width>W*.88&&cur){lines.push(cur);cur=w}else cur=n}lines.push(cur);
+  lines.slice(0,3).forEach((l,k,a)=>{const y=H*.8+(k-(a.length-1))*u*.13;x.strokeText(l,W/2,y);x.fillStyle=k===a.length-1?'#ffd84d':'#fff';x.fillText(l,W/2,y)});
+  c.toBlob(b=>dl(b,'thumbnail.png'),'image/png')};
+
+/* ---------- navigation and inputs ---------- */
+function steps(){$$('.steps button').forEach((b,i)=>{b.disabled=i>P.maxStep;b.setAttribute('aria-current',i===P.step?'step':'false')})}
+function go(i){P.step=i;$$('.pane').forEach((p,k)=>p.classList.toggle('on',k===i));steps();if(i===1)drawPlan();if(i===3)$('#desc').textContent=description();if(i===2&&!SEL&&P.scenes[0])select(P.scenes[0].id)}
+$$('.steps button').forEach(b=>b.onclick=()=>go(+b.dataset.step));
+const drop=$('#drop');drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#vfile').click()}};
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)pick(f)});
+$('#vfile').onchange=e=>{const f=e.target.files[0];if(f)pick(f);e.target.value=''};
+async function pick(f){const st=$('#rstat');st.className='status';st.textContent='Opening '+f.name+'…';
+  try{for(const k of IMG.keys())DB.del('img:'+k);IMG.clear();const keep={aspect:P.aspect,lang:$('#lang').value,pace:$('#pace').value};P={...blank(),...keep};SEL=null;strip();await loadAudio(f);st.textContent='';save()}
+  catch(e){st.textContent=e.message||'Could not open this file. Try MP3, WAV or M4A.';st.className='status bad'}}
+$('#read').onclick=read;
+$$('#aspect button').forEach(b=>b.onclick=()=>{$$('#aspect button').forEach(x=>x.setAttribute('aria-pressed',x===b));P.aspect=b.dataset.v;capGroups.k=null;strip();tick();save()});
+$('#title').oninput=e=>{P.title=e.target.value;save()};
+$('#srcs').onchange=e=>{P.src=e.target.value;drawPlan();save()};
+$('#looks').onclick=e=>{const b=e.target.closest('[data-look]');if(!b)return;if(P.look!==b.dataset.look){P.look=b.dataset.look;if(P.src==='art')for(const id of [...P.scenes.map(s=>s.id),...P.cast.map(c=>c.id)])IMG.delete(id)}drawPlan();save()};
+$('#cast').oninput=e=>{const w=e.target.closest('.who'),f=e.target.dataset.f;if(!w||!f)return;const c=P.cast.find(x=>x.id===w.dataset.id);if(c){c[f]=e.target.value;IMG.delete(c.id)}save()};
+$('#chap').oninput=e=>{const i=+e.target.dataset.i;if(P.chapters[i]){P.chapters[i].title=e.target.value;strip();save()}};
+$('#mfile').onchange=e=>{MINE=[...e.target.files];$('#mineN').textContent=MINE.length?`${MINE.length} picture${MINE.length>1?'s':''} for ${P.scenes.length} scenes`:'';};
+$('#approve').onclick=()=>{if(P.src==='mine'&&!MINE.length){$('#pstat').textContent='Choose your pictures first.';return}if(P.src==='art'&&!HAS_IMG){$('#pstat').textContent='AI art needs the online version of Kathaa. Pick archive photos or your own pictures.';return}$('#pstat').textContent='';generate()};
+$('#strip').onclick=e=>{const b=e.target.closest('.sc');if(b){go(2);select(b.dataset.id)}};
+$('#toExport').onclick=()=>go(3);
+$('#render').onclick=render;
+$('#capStyle').onchange=e=>{P.capStyle=e.target.value;capGroups.k=null;tick();save()};
+$('#capPos').onchange=e=>{P.capPos=e.target.value;tick();save()};
+$('#newp').onclick=async()=>{if(BUSY)return;if(P.scenes.length&&!confirm('Start a new video? This one is removed from this browser.'))return;await DB.clear().catch(()=>{});location.reload()};
+addEventListener('keydown',e=>{if(e.key===' '&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&!$('#play').disabled){e.preventDefault();$('#play').click()}});
+
+/* ---------- start ---------- */
+(async()=>{
+  tick();
+  const ok=await fetch('/api/ai').then(r=>r.ok?r.json():{}).catch(()=>({}));HAS_AI=HAS_IMG=!!ok.ok;
+  if(!HAS_AI)$('#drops').textContent='MP3, WAV, M4A or a video. Offline here: paste your script to time captions.';
+  if(await restore()){
+    $('#lang').value=P.lang;$('#pace').value=P.pace;$('#script').value=P.script;$$('#aspect button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===P.aspect));
+    $('#capStyle').value=P.capStyle;$('#capPos').value=P.capPos;strip();$('#toExport').disabled=!P.scenes.some(s=>IMG.has(s.id));go(Math.min(P.step,P.maxStep));$('#saved').textContent='Restored from this browser';tick()}
+})();
+</script>
+</body>
+</html>

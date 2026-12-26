@@ -1,0 +1,99 @@
+# @krishilbuilds daily reel.
+# 08:30 IST: the trend analyst, writer and editor draft today's reel, the producer renders it.
+# Krishil gets a "Review deployments" notification in the GitHub app: watch the preview, tap Approve.
+# Then the publisher posts it to Instagram and YouTube. Nothing is posted without that tap,
+# unless the repo variable AUTO_PUBLISH is "true".
+name: Daily reel
+
+on:
+  schedule:
+    - cron: '0 3 * * *'        # 03:00 UTC = 08:30 IST
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Your own topic for today (leave empty to let the analyst pick a trend)'
+        required: false
+      date:
+        description: 'Date (YYYY-MM-DD), default today in India'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-reel
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      date: ${{ steps.d.outputs.date }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - id: d
+        env: { IN_DATE: "${{ inputs.date }}" }
+        run: echo "date=${IN_DATE:-$(TZ=Asia/Kolkata date +%F)}" >> "$GITHUB_OUTPUT"
+      - name: Analyst, writer, editor
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPIC: ${{ inputs.topic }}
+        run: node content/brain.mjs --date "${{ steps.d.outputs.date }}" ${TOPIC:+--topic "$TOPIC"}
+      - name: Producer (render the reel)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm i --no-save playwright@latest @fontsource-variable/geist @fontsource/geist-mono @fontsource/instrument-serif >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          mkdir -p content/fonts && F=node_modules/@fontsource
+          cp node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2 content/fonts/geist.woff2
+          cp $F/geist-mono/files/geist-mono-latin-500-normal.woff2 content/fonts/mono.woff2
+          cp $F/instrument-serif/files/instrument-serif-latin-400-normal.woff2 content/fonts/serif.woff2
+          cp $F/instrument-serif/files/instrument-serif-latin-400-italic.woff2 content/fonts/serif-i.woff2
+          node content/render.mjs --date "${{ steps.d.outputs.date }}"
+      - name: Save the draft
+        run: |
+          git config user.name "krishilbuilds content team"
+          git config user.email "hello@ovrix.in"
+          git add content/queue/${{ steps.d.outputs.date }}/*.json content/queue/${{ steps.d.outputs.date }}/*.txt
+          git commit -m "Reel draft ${{ steps.d.outputs.date }}" && git push || echo "nothing new"
+      - name: Preview for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ steps.d.outputs.date }}
+          path: content/queue/${{ steps.d.outputs.date }}/
+      - name: Summary
+        run: |
+          D=content/queue/${{ steps.d.outputs.date }}
+          { echo "## Today's reel (${{ steps.d.outputs.date }})"; echo; echo '```'; cat $D/caption.txt; echo '```'; echo; echo "Download the preview from the artifacts above, then approve the publish step."; } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The "social" environment has Krishil as a required reviewer (Settings > Environments).
+    environment: ${{ vars.AUTO_PUBLISH == 'true' && 'social-auto' || 'social' }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - run: git pull --ff-only
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Post to Instagram and YouTube
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node content/publish.mjs --date "${{ needs.draft.outputs.date }}"
+      - name: Save what was posted
+        if: always()
+        run: |
+          git config user.name "krishilbuilds content team"
+          git config user.email "hello@ovrix.in"
+          git add content/queue/${{ needs.draft.outputs.date }}/published.json 2>/dev/null && git commit -m "Posted ${{ needs.draft.outputs.date }}" && git push || true

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kathaa by Ovrix — your voiceover becomes a full YouTube video</title>
+<meta name="description" content="Kathaa turns a voiceover into a finished YouTube video: chapters, scenes, the same face in every shot, burned-in captions and a thumbnail. 12 languages. You see the plan before anything is made.">
+<meta property="og:title" content="Kathaa by Ovrix — your voice, a whole film">
+<meta property="og:description" content="Drop a voiceover in any of 12 languages. Approve the plan. Get a full YouTube video with chapters, captions and a thumbnail.">
+<meta property="og:image" content="https://www.ovrix.in/kathaa/editor.webp">
+<meta name="theme-color" content="#0b0906">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&family=Instrument+Serif:ital@0;1&family=Baloo+2:wght@700&family=Baloo+Bhai+2:wght@700&family=Baloo+Da+2:wght@700&family=Baloo+Thambi+2:wght@700&family=Baloo+Tammudu+2:wght@700&family=Baloo+Tamma+2:wght@700&family=Baloo+Chettan+2:wght@700&family=Baloo+Paaji+2:wght@700&family=Baloo+Bhaina+2:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Kathaa: warm ink and saffron. A storyteller's page: serif headlines, a film strip that runs, scripts from across India. */
+:root{color-scheme:dark;--bg:#0b0906;--pan:#13100b;--raised:#1b1710;--line:#2a2419;--line2:#3a3222;
+  --ink:#f5efe4;--ink2:#d9cfbf;--mut:#a3988a;--k:#f2b24a;--k2:#ffd98a;--k-d:#3a2a10;
+  --f:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}:focus-visible{outline:2px solid var(--k);outline-offset:3px}::selection{background:var(--k-d)}
+p,li{text-wrap:pretty}h1,h2,h3{text-wrap:balance}
+.wrap{width:min(1200px,100% - 40px);margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;transition:transform .2s,background .2s,border-color .2s}
+.btn:hover{border-color:var(--mut)}.btn.pri{background:var(--k);border-color:var(--k);color:#1a1205}.btn.pri:hover{background:var(--k2);transform:translateY(-1px)}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.k{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--k)}
+.k::before{content:"";width:22px;height:1px;background:var(--k)}
+/* nav */
+.top{position:sticky;top:0;z-index:5;backdrop-filter:blur(12px);background:#0b0906cc;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 18px var(--f);letter-spacing:-.01em}
+.logo small{font:400 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding-left:10px;border-left:1px solid var(--line2)}
+.nav{display:flex;gap:24px;margin-left:auto;font-size:14.5px;color:var(--ink2)}.nav a{text-decoration:none}.nav a:hover{color:var(--ink)}
+/* hero */
+.hero{padding:clamp(56px,9vw,120px) 0 40px;position:relative}
+.hero::before{content:"";position:absolute;inset:-10% 0 auto;height:720px;background:radial-gradient(60% 50% at 70% 20%,#f2b24a22,#0000 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;position:relative}
+h1{margin:0;font:400 clamp(58px,8.4vw,124px)/.92 var(--serif);letter-spacing:-.025em}
+h1 em{font-style:italic;color:var(--k)}
+.lede{margin:24px 0 0;font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:40ch}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.fine{margin:16px 0 0;font:400 13px var(--mono);color:var(--mut)}
+/* storyboard: transcript lines turning into frames */
+.board{position:relative;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,#16120c,#0e0b07);padding:18px;box-shadow:0 40px 120px #000a}
+.board .bar{display:flex;justify-content:space-between;font:500 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+.board .bar b{color:var(--k);font-weight:500}
+.lines{display:grid;gap:10px}
+.line{display:grid;grid-template-columns:46px minmax(0,1fr) 112px;gap:12px;align-items:center;padding:10px;border-radius:12px;background:transparent;border:1px solid transparent;transition:border-color .5s,background .5s}
+.line p{transition:color .5s}.line:not(.on) p{color:var(--mut)}.line:not(.on) .fr{opacity:.35}
+.line.on{opacity:1;border-color:#f2b24a66;background:#f2b24a0d}
+.line .t{font:400 12px var(--mono);color:var(--mut)}
+.line p{margin:0;font-size:14.5px;color:var(--ink)}
+.line .fr{height:63px;border-radius:8px;background:#1d1810;overflow:hidden;position:relative}
+.line .fr i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);transition:opacity .6s,transform 2.4s ease-out}
+.line.on .fr i{opacity:1;transform:scale(1)}
+.board .cap{margin-top:14px;padding:12px 14px;border-radius:12px;background:#000;font:700 22px "Baloo 2",var(--f);text-align:center;letter-spacing:.01em;min-height:56px}
+.board .cap em{font-style:normal;color:#ffd84d}
+/* sections */
+.sec{padding:clamp(70px,10vw,130px) 0 0}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px 60px;align-items:end;margin-bottom:44px}
+h2{margin:0;font:400 clamp(42px,5.4vw,78px)/.98 var(--serif);letter-spacing:-.02em}h2 em{color:var(--k)}
+.sh p{margin:0;color:var(--ink2);font-size:17.5px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.steps li{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--pan);display:grid;gap:10px;align-content:start}
+.steps li::before{counter-increment:s;content:"0" counter(s);font:500 13px var(--mono);color:var(--k);margin-bottom:26px}
+.steps h3{margin:0;font-size:21px;letter-spacing:-.015em}.steps p{margin:0;color:var(--mut);font-size:15.5px}
+.shot{margin-top:28px;border-radius:18px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 120px #000b}
+.shot img{display:block;width:100%;height:auto}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.feat article{background:var(--bg);padding:30px 28px;display:grid;gap:10px;align-content:start}
+.feat .n{font:500 12px var(--mono);color:var(--k);letter-spacing:.08em}
+.feat h3{margin:0;font-size:21px;letter-spacing:-.015em}.feat p{margin:0;color:var(--mut);font-size:15.5px}
+.scripts{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;justify-content:center;padding:44px 20px;border:1px solid var(--line);border-radius:20px;background:var(--pan)}
+.scripts span{font-size:clamp(30px,4vw,52px);line-height:1.1;color:var(--ink2);transition:color .3s}
+.scripts span:hover{color:var(--k)}.scripts small{display:block;font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center;margin-top:4px}
+.niche{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;justify-content:center}
+.niche span{font:500 14px var(--mono);border:1px solid var(--line2);border-radius:99px;padding:9px 16px;color:var(--ink2)}
+.price{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}
+.pcard{border:1px solid var(--line2);border-radius:20px;padding:32px;background:var(--pan);display:grid;gap:14px;align-content:start}
+.pcard.hi{background:linear-gradient(160deg,#2a1e0b,#15100a);border-color:#f2b24a66}
+.pcard .amt{font:400 clamp(52px,6vw,84px)/1 var(--serif)}.pcard .amt small{font:400 15px var(--f);color:var(--mut);margin-left:8px}
+.pcard ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}.pcard li{display:flex;gap:10px;color:var(--ink2)}.pcard li::before{content:"";flex:none;width:14px;height:1px;background:var(--k);transform:translateY(12px)}
+.pcard p{margin:0;color:var(--mut)}
+.faq{display:grid;gap:0;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{cursor:pointer;font-size:18.5px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:20px}
+.faq summary::after{content:"+";color:var(--k);font:400 24px/1 var(--f)}.faq details[open] summary::after{content:"–"}
+.faq p{margin:12px 0 0;color:var(--mut);max-width:70ch}
+.cta{margin:clamp(80px,11vw,140px) 0 0;padding:clamp(60px,8vw,100px) 0;text-align:center;border-top:1px solid var(--line);background:radial-gradient(50% 80% at 50% 100%,#f2b24a1f,#0000)}
+.cta h2{margin:0 auto;max-width:14ch}.cta .acts{justify-content:center}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@media(max-width:980px){.hero .wrap,.sh,.price{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{display:none}}
+@media(max-width:620px){.steps,.feat{grid-template-columns:minmax(0,1fr)}.line{grid-template-columns:40px minmax(0,1fr) 84px}.line .fr{height:48px}.top .btn{display:none}.logo small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/kathaa"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8h10M7 12h7M7 16h9" stroke="#f2b24a" stroke-width="2.2" stroke-linecap="round"/></svg>Kathaa<small>by Ovrix</small></a>
+  <nav class="nav" aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#languages">Languages</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/">Ovrix</a></nav>
+  <a class="btn pri sm" href="/kathaa/app">Open Kathaa</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1 class="rv" style="--d:.06s">Your voice.<br><em>A whole film.</em></h1>
+    <p class="lede rv" style="--d:.12s">Drop a voiceover in any of 12 languages. Kathaa plans the chapters, casts your characters, makes every scene and burns in the captions. You approve the plan before anything is made.</p>
+    <div class="acts rv" style="--d:.18s"><a class="btn pri" href="/kathaa/app">Make your first video <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn" href="#how">See how it works</a></div>
+    <p class="fine rv" style="--d:.24s">Free in beta · no watermark · up to 30 minutes</p>
+  </div>
+  <div class="board rv" style="--d:.1s" aria-label="A voiceover being turned into scenes">
+    <div class="bar"><span>Voiceover · Hindi</span><b id="bstat">Planning scenes</b></div>
+    <div class="lines" id="lines"></div>
+    <div class="cap" id="bcap" aria-hidden="true"></div>
+  </div>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+  <div class="sh"><div><h2 class="rv">Four steps. <em>You stay the director.</em></h2></div><p class="rv">Reading and planning are free. You see every scene, every character and the number of pictures before Kathaa makes a single one.</p></div>
+  <ol class="steps">
+    <li class="rv"><h3>Drop your voiceover</h3><p>MP3, WAV, M4A or a video, up to 30 minutes. Paste your script if you want captions in your exact spelling.</p></li>
+    <li class="rv" style="--d:.06s"><h3>Approve the plan</h3><p>Chapters, cast, the look of the film and how many pictures it needs. Change anything first.</p></li>
+    <li class="rv" style="--d:.12s"><h3>Direct any scene</h3><p>“Make it night.” “Show the fort from outside.” Fix a character once and every scene with them updates.</p></li>
+    <li class="rv" style="--d:.18s"><h3>Export the pack</h3><p>An MP4 in 16:9 or 9:16, chapters with timestamps, subtitles, a description and a thumbnail.</p></li>
+  </ol>
+  <div class="shot rv"><img src="/kathaa/editor.webp" width="1200" height="750" alt="The Kathaa editor: a preview with a chapter title and karaoke captions, the scene editor on the right, and every scene in a strip below" loading="lazy"></div>
+</div></section>
+
+<section class="sec" id="features"><div class="wrap">
+  <div class="sh"><div><h2 class="rv">Everything a <em>faceless channel</em> needs.</h2></div><p class="rv">Built for history, mythology, true stories and explainers, in the languages your audience actually speaks.</p></div>
+  <div class="feat">
+    <article class="rv"><span class="n">01</span><h3>12 languages</h3><p>Hindi, Gujarati, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi, Odia, Hinglish and English, with captions in each script.</p></article>
+    <article class="rv" style="--d:.05s"><span class="n">02</span><h3>Cost before you make</h3><p>The plan shows how many pictures your film needs before anything runs. No surprises.</p></article>
+    <article class="rv" style="--d:.1s"><span class="n">03</span><h3>Same face, every scene</h3><p>Kathaa draws a reference sheet for each character, so your king or detective looks the same from start to end.</p></article>
+    <article class="rv"><span class="n">04</span><h3>Eight looks</h3><p>Cinematic, Indian miniature, anime, 3D animated, watercolour, ink and wash, comic noir or old photograph. One look locked for the whole film.</p></article>
+    <article class="rv" style="--d:.05s"><span class="n">05</span><h3>Real archive photos</h3><p>For documentaries, use real photos from Wikimedia Commons for free. Every author and licence goes into your description.</p></article>
+    <article class="rv" style="--d:.1s"><span class="n">06</span><h3>YouTube-ready pack</h3><p>Chapters with timestamps, an SRT file, title ideas, a description and a thumbnail, along with the video.</p></article>
+    <article class="rv"><span class="n">07</span><h3>Fast export</h3><p>Renders in your browser faster than real time on most computers. Burned-in karaoke, clean or bold captions.</p></article>
+    <article class="rv" style="--d:.05s"><span class="n">08</span><h3>Saved as you go</h3><p>Your project stays in this browser. Close the tab and come back to it later.</p></article>
+    <article class="rv" style="--d:.1s"><span class="n">09</span><h3>Yours to keep</h3><p>No watermark. You own the video you make.</p></article>
+  </div>
+</div></section>
+
+<section class="sec" id="languages"><div class="wrap">
+  <div class="sh"><div><h2 class="rv">One word, <em>twelve ways.</em></h2></div><p class="rv">Kathaa means story. Here it is in every language Kathaa reads and captions.</p></div>
+  <div class="scripts rv" id="scripts"></div>
+  <div class="niche rv"><span>History</span><span>Mythology</span><span>True stories</span><span>Explainers</span><span>Science</span><span>Kids' stories</span><span>Biographies</span><span>Top 10s</span></div>
+</div></section>
+
+<section class="sec" id="pricing"><div class="wrap">
+  <div class="sh"><div><h2 class="rv">Free while <em>in beta.</em></h2></div><p class="rv">Paid packs come later, priced in rupees for Indian creators. Beta users hear first.</p></div>
+  <div class="price">
+    <div class="pcard hi rv"><span class="k">Beta</span><div class="amt">₹0<small>per video</small></div>
+      <ul><li>Every feature, every language</li><li>AI art with a daily picture limit</li><li>Archive photos and your own pictures, unlimited</li><li>No watermark</li></ul>
+      <div class="acts" style="margin-top:6px"><a class="btn pri" href="/kathaa/app">Open Kathaa</a></div></div>
+    <div class="pcard rv" style="--d:.06s"><h3 style="margin:0;font:400 38px/1.05 var(--serif)">Need videos made for you?</h3>
+      <p>Ovrix can run Kathaa for your channel: scripts, voiceover, editing and uploads, every week. You get a written quote first.</p>
+      <div class="acts" style="margin-top:6px"><a class="btn" href="/#contact">Get a quote</a></div></div>
+  </div>
+</div></section>
+
+<section class="sec" id="faq"><div class="wrap">
+  <div class="sh"><div><h2 class="rv">Good to know.</h2></div></div>
+  <div class="faq rv">
+    <details><summary>Do I need a voiceover?</summary><p>Yes. Record it on your phone or use any voice tool you like. Kathaa builds the film around your voice and times every caption to it.</p></details>
+    <details><summary>How long can a video be?</summary><p>Up to 30 minutes per voiceover for now.</p></details>
+    <details><summary>Can YouTube monetise these videos?</summary><p>YouTube decides that, not us. Its rules favour original work: your own script, your own voice and real editing choices. Kathaa gives you the tools; the story should be yours.</p></details>
+    <details><summary>Who owns the video?</summary><p>You do. There is no watermark. Archive photos keep their own licences, which Kathaa lists in your description.</p></details>
+    <details><summary>Where does my file go?</summary><p>The video is put together in your browser. Your voice goes to the AI to be read, and the scene descriptions go to the AI to draw pictures.</p></details>
+  </div>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2 class="rv">Tell your story. <em>We'll make the film.</em></h2>
+  <div class="acts rv"><a class="btn pri" href="/kathaa/app">Make your first video <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>Kathaa is made by <a href="/">Ovrix</a>, an AI studio in Junagadh, India.</span><nav><a href="/kaapo">Kaapo</a><a href="/">Ovrix</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const SCRIPTS=[['कथा','Hindi'],['કથા','Gujarati'],['कथा','Marathi'],['কথা','Bengali'],['கதை','Tamil'],['కథ','Telugu'],['ಕಥೆ','Kannada'],['കഥ','Malayalam'],['ਕਥਾ','Punjabi'],['କଥା','Odia'],['Kathaa','Hinglish'],['Story','English']];
+const FONT={Gujarati:'Baloo Bhai 2',Bengali:'Baloo Da 2',Tamil:'Baloo Thambi 2',Telugu:'Baloo Tammudu 2',Kannada:'Baloo Tamma 2',Malayalam:'Baloo Chettan 2',Punjabi:'Baloo Paaji 2',Odia:'Baloo Bhaina 2'};
+$('#scripts').innerHTML=SCRIPTS.map(([w,l])=>`<div><span style="font-family:'${FONT[l]||'Baloo 2'}',var(--f)">${w}</span><small>${l}</small></div>`).join('');
+// storyboard demo: each line of narration lights up and its frame fades in
+const ART=['#3a2a4f,#c08a4a','#1d3b5a,#8fb3c9','#4a1f14,#d9a441','#203a2e,#7fb08a'];
+const LINES=[['0:00','जूनागढ़ का किला दो हज़ार साल पुराना है।','दो हज़ार साल'],['0:06','राजा ने इसे पहाड़ी पर बनवाया।','पहाड़ी'],['0:12','दुश्मन सालों तक इसे जीत नहीं पाए।','जीत नहीं'],['0:18','आज भी इसकी दीवारें कहानी सुनाती हैं।','कहानी']];
+$('#lines').innerHTML=LINES.map(([t,p],i)=>`<div class="line"><span class="t">${t}</span><p>${p}</p><div class="fr"><i style="background-image:linear-gradient(135deg,${ART[i]})"></i></div></div>`).join('');
+const rows=[...document.querySelectorAll('.line')];let k=0;
+function step(){rows.forEach((r,i)=>r.classList.toggle('on',i<=k));const [,p,hi]=LINES[k];$('#bcap').innerHTML=p.replace(hi,`<em>${hi}</em>`);$('#bstat').textContent=k<LINES.length-1?`Scene ${k+1} of ${LINES.length}`:'All scenes ready';k=(k+1)%LINES.length;if(k===0)setTimeout(()=>rows.forEach(r=>r.classList.remove('on')),2200)}
+step();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(step,2600);else rows.forEach(r=>r.classList.add('on'));
+// reveal on scroll, once
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
