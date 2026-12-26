@@ -1,0 +1,79 @@
+{
+  "tone": "ember",
+  "slides": [
+    {
+      "kind": "hook",
+      "small": "DAY 3",
+      "line1": "A voiceover in.",
+      "line2": "A full YouTube video out."
+    },
+    {
+      "kind": "point",
+      "num": "01 · WHAT",
+      "title": "I built Kathaa",
+      "sub": "Drop a voiceover in Hindi, Gujarati or 10 more languages. Get the whole video back."
+    },
+    {
+      "kind": "shot",
+      "num": "THE EDITOR",
+      "src": "queue/2026-12-27/editor.png",
+      "title": "Every scene, ready to direct"
+    },
+    {
+      "kind": "point",
+      "num": "02 · HOW",
+      "title": "It plans first",
+      "sub": "Chapters, characters and the number of pictures, before anything is made."
+    },
+    {
+      "kind": "shot",
+      "num": "THE PLAN",
+      "src": "queue/2026-12-27/plan.png",
+      "title": "You approve it first"
+    },
+    {
+      "kind": "list",
+      "title": "The real stack",
+      "items": [
+        "Gemini reads and plans",
+        "Cast sheets keep one face",
+        "Browser exports the MP4",
+        "Wikimedia for real photos"
+      ]
+    },
+    {
+      "kind": "point",
+      "num": "03 · COST",
+      "title": "Free in beta",
+      "sub": "Cloud tools charge around $19 a video. Kathaa only pays for the pictures."
+    },
+    {
+      "kind": "end",
+      "line1": "Day 3.",
+      "line2": "Built by me with AI.",
+      "cta": "Comment KATHAA",
+      "handle": "@krishilbuilds"
+    }
+  ],
+  "caption": "A voiceover in. A full YouTube video out.\nI built Kathaa: it reads your voiceover in 12 languages, plans the chapters and characters, shows you the picture count first, makes every scene and exports the MP4 with captions, chapters and a thumbnail.\nCloud tools charge around $19 a video. Kathaa is free while it's in beta.\nDay 3 of building in public.\nComment KATHAA and I'll send you the link.",
+  "hashtags": [
+    "facelessyoutube",
+    "aivideo",
+    "buildinpublic",
+    "aitools",
+    "youtubeautomation",
+    "indiancreators",
+    "hindiyoutube",
+    "krishilbuilds",
+    "ovrix"
+  ],
+  "title": "I built a tool that turns a voiceover into a full YouTube video",
+  "keyword": "KATHAA",
+  "score": 8,
+  "date": "2026-12-27",
+  "topic": {
+    "title": "Kathaa launch",
+    "why": "chosen by Krishil",
+    "angle": "show the real system, real stack and cost, comment keyword"
+  }
+}

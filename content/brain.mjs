@@ -54,11 +54,11 @@ const TONES = ['violet', 'teal', 'ember', 'blue', 'mono'];
 export function validate(s) {
   const p = [];
   if (!s || !Array.isArray(s.slides)) return ['no slides'];
-  if (s.slides.length < 4 || s.slides.length > 7) p.push('needs 4 to 7 slides');
+  if (s.slides.length < 4 || s.slides.length > 8) p.push('needs 4 to 8 slides');
   if (s.slides[0]?.kind !== 'hook') p.push('first slide must be a hook');
   if (s.slides.at(-1)?.kind !== 'end') p.push('last slide must be an end card');
   for (const [i, x] of s.slides.entries()) {
-    if (!['hook', 'point', 'list', 'end'].includes(x.kind)) p.push(`slide ${i + 1}: unknown kind`);
+    if (!['hook', 'point', 'list', 'shot', 'end'].includes(x.kind)) p.push(`slide ${i + 1}: unknown kind`);
     const words = JSON.stringify(x).split(/\s+/).length;
     if (words > 40) p.push(`slide ${i + 1}: too many words`);
     if (x.kind === 'list' && (!Array.isArray(x.items) || x.items.length < 2 || x.items.length > 5)) p.push(`slide ${i + 1}: list needs 2-5 items`);
@@ -86,7 +86,7 @@ You are the writer. Write today's Instagram reel (also posted as a YouTube Short
 Topic: ${topic.title}
 Angle: ${topic.angle}
 Avoid repeating these recent hooks: ${recent.join(' | ') || 'none'}.
-Format: a kinetic-text reel, 5 or 6 slides, about 3 seconds each. Every slide shares one colour tone.
+Format: a kinetic-text reel, 5 to 7 slides, about 3 seconds each. Every slide shares one colour tone.
 Slide kinds:
 - {"kind":"hook","small":"short label like DAY 12 or AI NEWS","line1":"setup, max 6 words","line2":"payoff, max 5 words"}
 - {"kind":"point","num":"01 · WHY","title":"max 6 words","sub":"max 14 words"}
