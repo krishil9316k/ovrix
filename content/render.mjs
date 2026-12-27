@@ -7,6 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { beat, seedFor } from './music.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : ''; };
@@ -36,9 +37,13 @@ export async function render(date) {
     await page.evaluate('window.ready');
     const dur = await page.evaluate('window.DURATION');
     const out = path.join(dir, 'reel.mp4');
+    // original beat made in code for this reel (set script.music = false for a silent reel, e.g. to add Instagram audio)
+    const wav = path.join(dir, 'music.wav');
+    const audio = script.music === false ? ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo']
+      : (await fs.writeFile(wav, beat({ seconds: dur + 0.5, tone: script.tone, seed: seedFor(date) })), ['-i', wav]);
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-      '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      ...audio, '-shortest',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round(dur * FPS);
     for (let i = 0; i < n; i++) {
       const url = await page.evaluate((t) => { window.frame(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93); }, i / FPS);
@@ -47,6 +52,7 @@ export async function render(date) {
     }
     ff.stdin.end();
     await new Promise((r, j) => ff.on('close', (c) => (c ? j(new Error('ffmpeg ' + c)) : r())));
+    await fs.rm(wav, { force: true });
     // cover = the end card, fully drawn
     const cover = await page.evaluate((t) => { window.frame(t); return document.getElementById('c').toDataURL('image/jpeg', 0.9); }, dur - 0.6);
     await fs.writeFile(path.join(dir, 'cover.jpg'), Buffer.from(cover.split(',')[1], 'base64'));

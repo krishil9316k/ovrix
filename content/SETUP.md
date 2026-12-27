@@ -44,3 +44,15 @@ To post a library video on any day: Actions > Daily reel > Run workflow > mode `
 - Instagram tokens last 60 days. Refresh before they expire (Claude can add a monthly refresh job).
 - Reels are posted silent. Instagram does not let apps add its music library; add a trending audio by hand on days you want it.
 - Drafts and posted reels are saved in `content/queue/<date>/` in the repo, so you always have a record.
+
+## Comment-to-DM (everyone who comments the keyword gets the link)
+Code: `api/ops/instagram.js` + `ops/lib/igdm.js`. Keywords and messages: `content/keywords.json` (add each new reel's keyword there).
+1. Supabase > SQL editor: run `ops/ig-leads.sql` once (table `ig_leads`, one DM per person per keyword).
+2. Meta developer app (same one as posting): add the Instagram product, permissions `instagram_business_basic`, `instagram_business_manage_comments`, `instagram_business_manage_messages`.
+3. Vercel > ovrix > Settings > Environment Variables (you paste them): `IG_APP_SECRET`, `IG_VERIFY_TOKEN` (any long random word you choose), `IG_USER_ID`, `IG_ACCESS_TOKEN`. Redeploy.
+4. Meta app > Webhooks > Instagram: callback `https://ovrix.in/api/ops/instagram`, verify token = your `IG_VERIFY_TOKEN`, subscribe to `comments`.
+5. Test: comment KATHAA on your own reel from a second account. You should get the DM, a "Sent you the link" reply, and a row in `ig_leads`.
+Instagram allows one private reply per comment, within 7 days of the comment.
+
+## Music
+`content/render.mjs` now adds an original beat made in code (`content/music.mjs`): chords follow the reel's tone, tempo and pattern change by date. No samples, no copyright. Put `"music": false` in a script.json for a silent reel (if you want to add an Instagram sound instead).

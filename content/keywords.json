@@ -1,0 +1,19 @@
+{
+  "_note": "Comment keywords from the reels. dm = the private message (one per person). reply = the public answer under the comment. Add the keyword of each new reel here.",
+  "KATHAA": {
+    "dm": "Hey! Here's Kathaa, my voiceover-to-YouTube-video tool (free while in beta): https://ovrix.in/kathaa\nDrop a voiceover in Hindi, Gujarati or 10 more languages and you get the full video back. Tell me what you make with it! — Krishil",
+    "reply": "Sent you the link in DM {name} 🙌"
+  },
+  "SETUP": {
+    "dm": "Hey! The setup from the reel: my studio is a GitHub repo with slash commands (/scan-trends, /reel-today, /post-reel ...). Antigravity's agent cloned it and ran /studio-setup, which installs everything and runs the tests.\nSee the studio live: https://ovrix.in/studio\nWant one built for your brand? https://ovrix.in — Krishil",
+    "reply": "Check your DMs {name} ⚡"
+  },
+  "TEAM": {
+    "dm": "Hey! My AI content team: a trend radar, a 7-day planner, a writer, an editor, a producer and a poster that waits for my OK. Watch it run: https://ovrix.in/studio\nWant a team like this for your business? https://ovrix.in — Krishil",
+    "reply": "DM sent {name} 🤖"
+  },
+  "YES": {
+    "dm": "Hey! Thanks for the YES 🙌 Everything I build is at https://ovrix.in and my projects are at https://krishil.ovrix.in — Krishil",
+    "reply": "Sent {name} ✅"
+  }
+}
