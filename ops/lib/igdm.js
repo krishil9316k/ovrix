@@ -48,7 +48,7 @@ export function matchKeyword(text, keywords) {
 }
 
 export function makeIgDm({ igUserId, token, host = 'graph.instagram.com', keywords, db, fetchImpl = fetch, publicReply = true }) {
-  const GRAPH = `https://${host}/v23.0`;
+  const GRAPH = `https://${host}/v25.0`;
   const post = async (path, body) => {
     const r = await fetchImpl(`${GRAPH}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
