@@ -1,0 +1,19 @@
+{
+  "tone": "blue",
+  "slides": [
+    {"kind": "hook", "small": "DAY 4", "line1": "AI took over my PC.", "line2": "It set up my studio in 2 minutes."},
+    {"kind": "point", "num": "01 · THE TREND", "title": "AI that uses your computer", "sub": "Every big lab shipped one this month. I didn't just watch. I put one to work."},
+    {"kind": "shot", "num": "STEP 1 · 40 SECONDS", "src": "queue/2026-12-28/workflows.png", "title": "Cloned my studio. Found 6 commands."},
+    {"kind": "list", "title": "Then one command: /studio-setup", "items": ["Checked Node, Git, FFmpeg", "Installed 33 packages", "Downloaded Chromium", "Copied my reel fonts", "Every test: green"]},
+    {"kind": "shot", "num": "STEP 2 · 2 MINUTES", "src": "queue/2026-12-28/setup.png", "title": "All checks passed"},
+    {"kind": "point", "num": "02 · WHY IT MATTERS", "title": "My reels now run from my PC", "sub": "Scan trends, write, render. One slash command each. I only approve."},
+    {"kind": "end", "line1": "Day 4.", "line2": "Built by me with AI.", "cta": "Comment SETUP", "handle": "@krishilbuilds"}
+  ],
+  "caption": "I let AI take over my PC last night.\nAI that can use your computer is the big thing this month. So I put one to work: it cloned my studio repo in 40 seconds, found my 6 slash commands, then /studio-setup checked my tools, installed 33 packages, downloaded Chromium, copied my reel fonts and ran every test. All green in about 2 minutes.\nNow my daily reels run from my own PC: scan trends, write, render. I just approve.\nDay 4 of building in public.\nComment SETUP and I'll show you how the commands work.",
+  "hashtags": ["aiagents", "computeruse", "buildinpublic", "antigravity", "gemini", "aitools", "indiancreators", "krishilbuilds", "ovrix"],
+  "title": "I let AI take over my PC and set up my studio",
+  "keyword": "SETUP",
+  "score": 8,
+  "date": "2026-12-28",
+  "topic": {"title": "AI that uses your computer", "why": "trending this month (computer-use agents); real setup from 26 Dec", "angle": "show the real run, real numbers, comment keyword"}
+}
