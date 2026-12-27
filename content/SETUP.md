@@ -50,7 +50,7 @@ Code: `api/ops/instagram.js` + `ops/lib/igdm.js`. Keywords and messages: `conten
 1. Supabase > SQL editor: run `ops/ig-leads.sql` once (table `ig_leads`, one DM per person per keyword).
 2. Meta developer app (same one as posting): add the Instagram product, permissions `instagram_business_basic`, `instagram_business_manage_comments`, `instagram_business_manage_messages`.
 3. Vercel > ovrix > Settings > Environment Variables (you paste them): `IG_APP_SECRET`, `IG_VERIFY_TOKEN` (any long random word you choose), `IG_USER_ID`, `IG_ACCESS_TOKEN`. Redeploy.
-4. Meta app > Webhooks > Instagram: callback `https://ovrix.in/api/ops/instagram`, verify token = your `IG_VERIFY_TOKEN`, subscribe to `comments`.
+4. Meta app > Webhooks > Instagram: callback `https://www.ovrix.in/api/ops/instagram` (use www: the bare domain redirects, and Meta does not follow redirects), verify token = your `IG_VERIFY_TOKEN`, subscribe to `comments`.
 5. Test: comment KATHAA on your own reel from a second account. You should get the DM, a "Sent you the link" reply, and a row in `ig_leads`.
 Instagram allows one private reply per comment, within 7 days of the comment.
 
