@@ -16,7 +16,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const env = (k, d = '') => String(process.env[k] || d).trim();
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : ''; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const GRAPH = `https://${env('IG_GRAPH_HOST', 'graph.instagram.com')}/v25.0`;
+const GRAPH = `https://${env('IG_GRAPH_HOST', 'graph.instagram.com')}/v27.0`;
 
 async function uploadPublic(file, key) {
   const url = env('SUPABASE_URL'), sk = env('SUPABASE_SERVICE_KEY');
