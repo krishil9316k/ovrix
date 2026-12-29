@@ -1,0 +1,19 @@
+{
+  "tone": "teal",
+  "slides": [
+    {"kind": "hook", "small": "DAY 5", "line1": "Big pages pay for this.", "line2": "I built my own in a day."},
+    {"kind": "point", "num": "01 · THE TRICK", "title": "\"Comment a word, get the link\"", "sub": "Every viral reel does it. Most creators rent a tool for it every month."},
+    {"kind": "list", "title": "How mine works", "items": ["You comment KATHAA", "My server checks it is really Instagram", "It finds the keyword", "Sends you the link in DM", "Saves you as a lead"]},
+    {"kind": "shot", "num": "THE KEYWORDS", "src": "queue/2026-12-29/keywords.png", "title": "One file. Every reel, one word."},
+    {"kind": "shot", "num": "THE TESTS", "src": "queue/2026-12-29/tests.png", "title": "6 checks. All green."},
+    {"kind": "point", "num": "02 · THE RULES", "title": "One DM per person", "sub": "No spam, no loops, no rented tool. My code, my server, my leads."},
+    {"kind": "end", "line1": "Day 5.", "line2": "Built by me with AI.", "cta": "Comment BOT", "handle": "@krishilbuilds"}
+  ],
+  "caption": "Big pages pay every month for the 'comment a word, get the link' trick. I built my own.\nYou comment a keyword, my server checks the message really came from Instagram, finds the word, sends you the link in DM and saves you as a lead. One DM per person, no loops, no spam.\nOne file holds every reel's keyword. 6 tests, all green. It goes live on my account this week.\nDay 5 of building in public.\nComment BOT and I'll send you how it works.",
+  "hashtags": ["instagramautomation", "buildinpublic", "aiagents", "nodejs", "creatortools", "indiancreators", "krishilbuilds", "ovrix"],
+  "title": "I built my own comment-to-DM bot",
+  "keyword": "BOT",
+  "score": 8,
+  "date": "2026-12-29",
+  "topic": {"title": "Comment-to-DM bot, self-built", "why": "the growth trick behind viral 'comment YES' reels; built 27 Dec", "angle": "show the real flow, keywords file and tests; honest: goes live this week"}
+}

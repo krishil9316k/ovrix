@@ -30,11 +30,12 @@
   },
   {
    "date": "2026-12-29",
-   "kind": "library",
-   "topic": "An old video from your library",
-   "angle": "The Library agent picks the oldest one you have not posted",
-   "hook": "",
-   "why": "Library day"
+   "kind": "build",
+   "topic": "My own comment-to-DM bot",
+   "angle": "Real flow, keywords file, 6 green tests; live this week",
+   "hook": "Big pages pay for this.",
+   "why": "Day 5: library is empty until you upload old videos",
+   "locked": true
   },
   {
    "date": "2026-12-30",

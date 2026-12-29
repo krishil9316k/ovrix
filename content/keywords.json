@@ -15,5 +15,9 @@
   "YES": {
     "dm": "Hey! Thanks for the YES 🙌 Everything I build is at https://ovrix.in and my projects are at https://krishil.ovrix.in — Krishil",
     "reply": "Sent {name} ✅"
+  },
+  "BOT": {
+    "dm": "Hey! Here's how my comment-to-DM bot works: Instagram sends each comment to my server, it checks Meta's signature, finds the keyword, sends one private reply with the link and saves the lead in Supabase. One DM per person, no loops. Want one built for your page? https://ovrix.in — Krishil",
+    "reply": "Sent you how it works {name} 🤖"
   }
 }

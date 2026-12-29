@@ -1,0 +1,7 @@
+Big pages pay every month for the 'comment a word, get the link' trick. I built my own.
+You comment a keyword, my server checks the message really came from Instagram, finds the word, sends you the link in DM and saves you as a lead. One DM per person, no loops, no spam.
+One file holds every reel's keyword. 6 tests, all green. It goes live on my account this week.
+Day 5 of building in public.
+Comment BOT and I'll send you how it works.
+
+#instagramautomation #buildinpublic #aiagents #nodejs #creatortools #indiancreators #krishilbuilds #ovrix
