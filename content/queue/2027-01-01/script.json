@@ -1,0 +1,19 @@
+{
+  "tone": "festive",
+  "slides": [
+    {"kind": "hook", "small": "2026 \u2192 2027", "line1": "18 years old.", "line2": "Everything I built in 2026."},
+    {"kind": "list", "title": "My products", "items": ["Ovrix, my AI studio", "Kaapo, AI video editor in 12 languages", "Kathaa, voiceover to YouTube video", "Ruby, my own AI assistant"]},
+    {"kind": "shot", "num": "KATHAA", "src": "queue/2027-01-01/kathaa.png", "title": "Launched in December."},
+    {"kind": "list", "title": "My agents and tools", "items": ["An AI team that plans my reels", "A comment-to-DM bot", "God View, a live world map", "A system for my xerox shop"]},
+    {"kind": "list", "title": "Real clients", "items": ["Canara Bank pamphlets", "K Mart shop banners", "Gir Bitez Cafe menu and site"]},
+    {"kind": "point", "num": "2027", "title": "No more building in private", "sub": "One build. One reel. Every day."},
+    {"kind": "end", "line1": "Happy New Year.", "line2": "Built by me with AI.", "cta": "Comment 2027", "handle": "@krishilbuilds"}
+  ],
+  "caption": "18 years old. This is everything I built in 2026.\nProducts: Ovrix (my AI studio), Kaapo (an AI video editor in 12 languages), Kathaa (drop a voiceover, get a full YouTube video) and Ruby, my own AI assistant.\nAgents: an AI team that plans my reels, a comment-to-DM bot, God View and a system that runs my xerox shop.\nAnd real clients: Canara Bank, K Mart and Gir Bitez Cafe.\n2027 rule: no more building in private. One build, one reel, every day.\nHappy New Year. Comment 2027 and tell me what you're building this year.",
+  "hashtags": ["happynewyear2027", "buildinpublic", "aiengineer", "yearinreview", "aiagents", "indiancreators", "krishilbuilds", "ovrix"],
+  "title": "18 years old. Everything I built in 2026",
+  "keyword": "2027",
+  "score": 9,
+  "date": "2027-01-01",
+  "topic": {"title": "What I built in 2026", "why": "New Year's Day recap; locked on the calendar", "angle": "real products, agents and clients; 2027 promise"}
+}

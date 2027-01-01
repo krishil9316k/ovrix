@@ -19,5 +19,9 @@
   "BOT": {
     "dm": "Hey! Here's how my comment-to-DM bot works: Instagram sends each comment to my server, it checks Meta's signature, finds the keyword, sends one private reply with the link and saves the lead in Supabase. One DM per person, no loops. Want one built for your page? https://ovrix.in — Krishil",
     "reply": "Sent you how it works {name} 🤖"
+  },
+  "2027": {
+    "dm": "Happy New Year! 🎉 Thanks for commenting. Everything I'm building is at https://ovrix.in and my projects are at https://krishil.ovrix.in. Reply here and tell me what you're building in 2027. — Krishil",
+    "reply": "Happy 2027 {name}! Check your DMs 🎉"
   }
 }
